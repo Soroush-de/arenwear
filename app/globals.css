@@ -207,13 +207,11 @@
     line-height: 1;
     direction: ltr;
   }
-  .logo span {
-    display: inline-block;
-    font-weight: 900;
-    font-size: 24px;
-    letter-spacing: -0.04em;
+  .logo svg {
+    display: block;
+    height: 24px;
+    width: auto;
     color: var(--red);
-    transform: skewX(-12deg);
   }
 
   /* هدر */
@@ -537,15 +535,12 @@
     direction: ltr;
     text-align: start;
   }
-  .hero-title span {
-    display: inline-block;
-    font-weight: 900;
-    font-size: clamp(92px, 28vw, 280px);
-    letter-spacing: -0.05em;
-    color: var(--ivory);
-    transform: skewX(-12deg);
-    text-shadow: 0 10px 50px rgba(0, 0, 0, 0.35);
-    padding-inline-end: 0.08em;
+  .hero-title svg {
+    display: block;
+    width: clamp(260px, 78vw, 760px);
+    height: auto;
+    color: var(--red);
+    filter: drop-shadow(0 10px 50px rgba(0, 0, 0, 0.35));
   }
   .hero-slogan {
     margin-top: 10px;
@@ -814,12 +809,8 @@
     top: 4%;
     text-align: center;
     direction: ltr;
-    font-weight: 900;
-    font-size: clamp(54px, 14vw, 120px);
-    letter-spacing: -0.05em;
-    line-height: 1;
+    line-height: 0;
     color: rgba(255, 255, 255, 0.55);
-    transform: skewX(-12deg);
     pointer-events: none;
     z-index: -1;
   }
@@ -1054,13 +1045,15 @@
     inset-inline: 0;
     text-align: center;
     direction: ltr;
-    font-weight: 900;
-    font-size: clamp(90px, 22vw, 200px);
-    letter-spacing: -0.05em;
-    line-height: 1;
+    line-height: 0;
     color: rgba(255, 255, 255, 0.55);
-    transform: skewX(-12deg);
     z-index: -1;
+  }
+  .spot-art span svg {
+    display: block;
+    width: 80%;
+    height: auto;
+    margin-inline: auto;
   }
   .dials {
     display: flex;
@@ -1651,8 +1644,13 @@
   .stage.v2 .tile-word {
     color: rgba(255, 255, 255, 0.08);
   }
+  .tile-word svg {
+    display: block;
+    width: 78%;
+    height: auto;
+    margin-inline: auto;
+  }
   .stage .tile-word {
-    font-size: clamp(120px, 38vw, 300px);
     top: 2%;
   }
   .thumbs {
@@ -2175,8 +2173,8 @@
     .bar-nav a.hot {
       color: var(--red2);
     }
-    .logo span {
-      font-size: 28px;
+    .logo svg {
+      height: 28px;
     }
     .hero {
       padding-bottom: 36px;

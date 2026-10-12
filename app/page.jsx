@@ -8,6 +8,7 @@ import Dial from "@/components/Dial";
 import { ACTIVITIES, products, getProduct } from "@/lib/products";
 import { site } from "@/lib/site";
 import { fa } from "@/lib/format";
+import LogoShape from "@/components/LogoShape";
 
 const ACT_ART = {
   run: ["shoes", "#e0212f"],
@@ -32,8 +33,8 @@ export default function Home() {
           <p className="hero-season" data-in style={{ "--i": 0 }}>
             کالکشن پاییز ۱۴۰۵
           </p>
-          <h1 className="hero-title" data-in style={{ "--i": 1 }}>
-            <span>AREN</span>
+          <h1 className="hero-title" aria-label="Aren Wear" data-in style={{ "--i": 1 }}>
+            <LogoShape />
           </h1>
           <p className="hero-slogan" data-in style={{ "--i": 2 }}>
             {site.tagline}
@@ -140,7 +141,7 @@ export default function Home() {
               </Link>
             </div>
             <div className="spot-art">
-              <span aria-hidden="true">AREN</span>
+              <span aria-hidden="true"><LogoShape /></span>
               <GarmentArt
                 type={spot.category}
                 color="#17171a"

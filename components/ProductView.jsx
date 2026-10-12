@@ -1,0 +1,164 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import GarmentArt from "./GarmentArt";
+import Dial from "./Dial";
+import ProductCard from "./ProductCard";
+import { useCart } from "./CartProvider";
+import { COLORS, percentOff } from "@/lib/products";
+import { fa, money, toman } from "@/lib/format";
+
+const GUIDE = [
+  ["S", "۸۸–۹۴", "۷۴–۷۸", "۱۶۰–۱۷۰"],
+  ["M", "۹۴–۱۰۰", "۷۸–۸۴", "۱۷۰–۱۷۵"],
+  ["L", "۱۰۰–۱۰۸", "۸۴–۹۲", "۱۷۵–۱۸۰"],
+  ["XL", "۱۰۸–۱۱۶", "۹۲–۱۰۰", "۱۸۰–۱۸۶"],
+  ["XXL", "۱۱۶–۱۲۴", "۱۰۰–۱۰۸", "۱۸۶–۱۹۲"],
+  ["XXXL", "۱۲۴–۱۳۲", "۱۰۸–۱۱۶", "۱۹۲–۲۰۰"],
+];
+
+export default function ProductView({ product, related, catLabel }) {
+  const { add, wish, toggleWish, notify } = useCart();
+  const router = useRouter();
+  const [ci, setCi] = useState(0);
+  const [view, setView] = useState(0);
+  const [size, setSize] = useState("");
+  const [qty, setQty] = useState(1);
+  const [guide, setGuide] = useState(false);
+  const [err, setErr] = useState(false);
+
+  const key = product.colors[ci];
+  const color = { key, ...COLORS[key] };
+  const off = percentOff(product);
+  const liked = wish.includes(product.id);
+  const needSize = !(product.sizes.length === 1);
+
+  const submit = (go) => {
+    const s = size || (product.sizes.length === 1 ? product.sizes[0] : "");
+    if (!s) { setErr(true); notify("اول سایز را انتخاب کن"); return; }
+    add(product, { size: s, color, qty });
+    if (go) router.push("/checkout");
+  };
+
+  const views = [
+    { label: "نمای کلی", cls: "v0" },
+    { label: "جزئیات پارچه", cls: "v1" },
+    { label: "روی تیره", cls: "v2" },
+  ];
+
+  return (
+    <div className="page pdp">
+      <nav className="crumbs" aria-label="مسیر">
+        <Link href="/">خانه</Link><span>/</span><Link href="/shop">فروشگاه</Link><span>/</span><Link href={`/shop?category=${product.category}`}>{catLabel}</Link>
+      </nav>
+
+      <div className="pdp-grid">
+        <div className="gallery">
+          <div className={`stage ${views[view].cls}`}>
+            <span className="tile-word" aria-hidden="true">AREN</span>
+            <div className="stage-art"><GarmentArt type={product.category} color={color.hex} label={`${product.name}، ${color.name}`} /></div>
+            {off > 0 && <span className="badge off big">{fa(off)}٪ تخفیف</span>}
+          </div>
+          <div className="thumbs" role="group" aria-label="نماهای محصول">
+            {views.map((v, i) => (
+              <button key={v.cls} type="button" className={`thumb ${v.cls}${i === view ? " on" : ""}`} aria-pressed={i === view} onClick={() => setView(i)}>
+                <GarmentArt type={product.category} color={color.hex} label={v.label} />
+                <span>{v.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="info">
+          <p className="eyebrow">{catLabel}{product.tag === "new" ? " · جدید" : product.tag === "best" ? " · پرفروش" : ""}</p>
+          <h1>{product.name}</h1>
+          <p className="rating"><span aria-hidden="true">★</span> {fa(product.rating.toFixed(1))} <small className="muted">({fa(product.reviews)} نظر)</small></p>
+
+          <div className="price-row big">
+            <b className="price">{money(product.price)} <small>تومان</small></b>
+            {product.old && <s className="old">{money(product.old)}</s>}
+          </div>
+          <p className="muted lead">{product.desc}</p>
+
+          <fieldset className="field">
+            <legend>رنگ: <b>{color.name}</b></legend>
+            <div className="swatches">
+              {product.colors.map((k, i) => (
+                <button key={k} type="button" className={i === ci ? "on" : ""} style={{ "--c": COLORS[k].hex }} aria-label={COLORS[k].name} aria-pressed={i === ci} onClick={() => setCi(i)} />
+              ))}
+            </div>
+          </fieldset>
+
+          {needSize && (
+            <fieldset className={`field${err && !size ? " bad" : ""}`}>
+              <legend>سایز {err && !size && <em>(انتخاب کن)</em>}</legend>
+              <div className="sizes lg">
+                {product.sizes.map((s) => {
+                  const out = product.soldOut.includes(s);
+                  return <button key={s} type="button" disabled={out} className={size === s ? "on" : ""} aria-pressed={size === s} onClick={() => { setSize(s); setErr(false); }}>{fa(s)}{out && <i>تمام</i>}</button>;
+                })}
+              </div>
+              {["tshirt", "polo", "longsleeve", "hoodie", "leggings", "shorts"].includes(product.category) && (
+                <button type="button" className="textlink" onClick={() => setGuide(true)}>راهنمای سایز</button>
+              )}
+            </fieldset>
+          )}
+
+          <div className="buy">
+            <div className="qty lg" role="group" aria-label="تعداد">
+              <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="کم کردن" disabled={qty <= 1}>−</button>
+              <output>{fa(qty)}</output>
+              <button type="button" onClick={() => setQty((q) => Math.min(9, q + 1))} aria-label="زیاد کردن" disabled={qty >= 9}>+</button>
+            </div>
+            <button type="button" className="btn grow" onClick={() => submit(false)}>افزودن به سبد</button>
+            <button type="button" className={`icon-btn square heart-lg${liked ? " on" : ""}`} aria-pressed={liked} aria-label="علاقه‌مندی" onClick={() => { toggleWish(product.id); notify(liked ? "از علاقه‌مندی‌ها برداشته شد" : "به علاقه‌مندی‌ها اضافه شد"); }}>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.6 5 6 5c2.1 0 3.4 1.1 4 2.2h4c.6-1.1 1.9-2.2 4-2.2 3.4 0 5.1 3.4 3.6 6.8C19.5 16.4 12 21 12 21z" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+            </button>
+          </div>
+          <button type="button" className="btn ghost block" onClick={() => submit(true)}>خرید سریع و تسویه‌حساب</button>
+
+          <div className="dials">
+            <Dial label="کشسانی" value={product.stats[0]} />
+            <Dial label="تنفس‌پذیری" value={product.stats[1]} />
+            <Dial label="سبکی" value={product.stats[2]} />
+          </div>
+
+          <ul className="feat">{product.features.map((f) => <li key={f}>{f}</li>)}</ul>
+
+          <div className="acc">
+            <details><summary>ارسال و بازگشت</summary><p>ارسال در اصفهان طی ۲۴ ساعت و به سایر شهرها ۲ تا ۴ روز کاری. تا ۷ روز امکان تعویض سایز وجود دارد.</p></details>
+            <details><summary>شستشو و نگهداری</summary><p>با آب سرد و حالت ملایم بشویید. از سفیدکننده و اتو مستقیم روی چاپ‌ها استفاده نکنید.</p></details>
+            <details><summary>اصالت کالا</summary><p>همه‌ی محصولات آرن با برچسب اصالت و گارانتی دوخت عرضه می‌شوند.</p></details>
+          </div>
+        </div>
+      </div>
+
+      <section className="section tight" aria-labelledby="rel-t">
+        <div className="sec-head"><h2 id="rel-t">با این‌ها هم بدو</h2></div>
+        <div className="grid">{related.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+      </section>
+
+      <div className="buybar">
+        <div><small className="muted">{product.name}</small><b>{toman(product.price * qty)}</b></div>
+        <button type="button" className="btn" onClick={() => submit(false)}>افزودن به سبد</button>
+      </div>
+
+      {guide && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label="راهنمای سایز" onClick={() => setGuide(false)}>
+          <div className="modal-in" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-head"><h2>راهنمای سایز</h2><button type="button" className="icon-btn" onClick={() => setGuide(false)} aria-label="بستن">×</button></div>
+            <div className="table-wrap">
+              <table>
+                <thead><tr><th>سایز</th><th>دور سینه</th><th>دور کمر</th><th>قد (سانتی‌متر)</th></tr></thead>
+                <tbody>{GUIDE.map((r) => <tr key={r[0]}><th>{r[0]}</th><td>{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td></tr>)}</tbody>
+              </table>
+            </div>
+            <p className="muted">اندازه‌ها به سانتی‌متر و برای بدن هستند، نه لباس. بین دو سایز مردد بودی، سایز بزرگ‌تر را بگیر.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

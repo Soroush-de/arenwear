@@ -174,7 +174,11 @@ export default function CartDrawer() {
                 <span>ارسال</span>
                 <b>{c.shipping === 0 ? "رایگان" : toman(c.shipping)}</b>
               </div>
-              <Link href="/checkout" className="btn block" onClick={closeCart}>
+              <Link
+                href="/checkout"
+                className="bg-[#E11D2E] dark:bg-[#EE2A3B] rounded-full w-full h-12 px-6.5 text-white flex justify-center items-center "
+                onClick={closeCart}
+              >
                 ادامه و ثبت سفارش · {toman(c.total)}
               </Link>
               <Link href="/cart" className="textlink" onClick={closeCart}>

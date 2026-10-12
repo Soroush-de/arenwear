@@ -230,7 +230,7 @@ export default function CheckoutView() {
                   <b>ارسال عادی</b>
                   <small>
                     ۲ تا ۴ روز کاری ·{" "}
-                    {t.free && !express ? "رایگان" : toman(SHIP_COST)}
+                    {t.free ? "رایگان" : toman(SHIP_COST)}
                   </small>
                 </span>
               </label>

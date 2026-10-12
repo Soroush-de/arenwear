@@ -228,7 +228,7 @@ function MobileMenu({ state }) {
                 </Button>
               </div>
 
-              <Button
+              {/* <Button
                 ref={ref}
                 variant="secondary"
                 fullWidth
@@ -247,7 +247,7 @@ function MobileMenu({ state }) {
                 )}
 
                 {theme === "dark" ? "پوسته‌ی روشن" : "پوسته‌ی تیره"}
-              </Button>
+              </Button> */}
 
               <a
                 className="button button--primary button--lg button--full-width menu-call"

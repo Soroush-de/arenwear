@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { LOGO_D } from "./LogoShape";
 
 const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
 function parse(hex) {
@@ -19,12 +20,10 @@ const lum = (hex) => {
 
 const SEAM = "rgba(0,0,0,.26)";
 
-function Mark({ x, y, ink, anchor = "middle", size = 15 }) {
-  return (
-    <text x={x} y={y} textAnchor={anchor} fontSize={size} fontWeight="900" letterSpacing="1.5" fill={ink} opacity=".9" transform={`skewX(-10) translate(${y * 0.176} 0)`}>
-      AREN
-    </text>
-  );
+function Mark({ x, y, ink, size = 15 }) {
+  const h = size * 0.62;
+  const k = h / 532;
+  return <path d={LOGO_D} fillRule="evenodd" fill={ink} opacity=".9" transform={`translate(${x - 2361 * k / 2} ${y - h}) scale(${k})`} />;
 }
 
 function Shapes({ type, fill, c, ink, accent }) {

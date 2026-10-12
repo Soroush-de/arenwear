@@ -9,6 +9,7 @@ import ProductCard from "./ProductCard";
 import { useCart } from "./CartProvider";
 import { COLORS, percentOff } from "@/lib/products";
 import { fa, money, toman } from "@/lib/format";
+import LogoShape from "./LogoShape";
 
 const GUIDE = [
   ["S", "۸۸–۹۴", "۷۴–۷۸", "۱۶۰–۱۷۰"],
@@ -57,7 +58,7 @@ export default function ProductView({ product, related, catLabel }) {
       <div className="pdp-grid">
         <div className="gallery">
           <div className={`stage ${views[view].cls}`}>
-            <span className="tile-word" aria-hidden="true">AREN</span>
+            <span className="tile-word" aria-hidden="true"><LogoShape /></span>
             <div className="stage-art"><GarmentArt type={product.category} color={color.hex} label={`${product.name}، ${color.name}`} /></div>
             {off > 0 && <span className="badge off big">{fa(off)}٪ تخفیف</span>}
           </div>

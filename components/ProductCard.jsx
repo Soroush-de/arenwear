@@ -6,6 +6,7 @@ import GarmentArt from "./GarmentArt";
 import { useCart } from "./CartProvider";
 import { COLORS, categoryLabel, percentOff } from "@/lib/products";
 import { fa, money } from "@/lib/format";
+import LogoShape from "./LogoShape";
 
 const TAGS = { new: "جدید", best: "پرفروش", sale: "حراج" };
 
@@ -27,7 +28,7 @@ export default function ProductCard({ product, priority = false }) {
     <article className="card">
       <div className="tile">
         <Link href={`/product/${product.slug}`} className="tile-link" aria-label={product.name} tabIndex={-1}>
-          <span className="tile-word" aria-hidden="true">AREN</span>
+          <span className="tile-word" aria-hidden="true"><LogoShape /></span>
           <GarmentArt type={product.category} color={color.hex} label={`${product.name}، ${color.name}`} />
         </Link>
         <div className="badges">

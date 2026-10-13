@@ -114,7 +114,7 @@ export default function CheckoutView() {
           JSON.stringify([order, ...old].slice(0, 20)),
         );
       } catch {}
-      // c.clear();
+       c.clear();
       router.push(`/order/${order.id}`);
     } catch (e) {
       setFail(e.message || "مشکلی پیش آمد، دوباره تلاش کن");

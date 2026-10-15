@@ -1,85 +1,103 @@
 import { NextResponse } from "next/server";
 import { getProduct } from "@/lib/products";
-import { calcTotals } from "@/lib/pricing";
-
-const store = (globalThis.__arenOrders = globalThis.__arenOrders || []);
+import { calcTotals, COUPONS } from "@/lib/pricing";
+import { getOrderRepository } from "@/lib/order-store";
 
 const MAX_LINES = 30;
-const MAX_STORED_ORDERS = 500;
-const text = (value, max) => String(value ?? "").trim().slice(0, max);
+const MAX_QUANTITY_PER_LINE = 9;
+const FAKE_PAYMENT_DELAY_MS = 900;
 
-export async function POST(req) {
-  let b;
+const MOBILE_PATTERN = /^09\d{9}$/;
+const POSTAL_CODE_PATTERN = /^\d{10}$/;
+
+const failure = (message, status) => NextResponse.json({ ok: false, message }, { status });
+const trimmedText = (value, maxLength) => String(value ?? "").trim().slice(0, maxLength);
+const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+const isRecipientComplete = (customer) =>
+  Boolean(customer.name) &&
+  MOBILE_PATTERN.test(customer.mobile || "") &&
+  Boolean(customer.address) &&
+  POSTAL_CODE_PATTERN.test(customer.postal || "");
+
+// فقط فیلدهای شناخته‌شده و کوتاه‌شده ذخیره می‌شوند، نه هر چیزی که مرورگر فرستاد.
+const sanitizeCustomer = (customer) => ({
+  name: trimmedText(customer.name, 60),
+  mobile: trimmedText(customer.mobile, 11),
+  province: trimmedText(customer.province, 40),
+  city: trimmedText(customer.city, 40),
+  address: trimmedText(customer.address, 300),
+  postal: trimmedText(customer.postal, 10),
+  note: trimmedText(customer.note, 300),
+});
+
+// قیمت از سمت سرور دوباره حساب می‌شود، نه از مرورگر؛ سایز و رنگ هم باید برای همان محصول موجود باشند.
+function toVerifiedLine(requestedItem) {
+  const product = getProduct(requestedItem?.slug);
+  const isPurchasable =
+    product &&
+    product.sizes.includes(requestedItem.size) &&
+    !product.soldOut.includes(requestedItem.size) &&
+    product.colors.includes(requestedItem.colorKey);
+  if (!isPurchasable) return null;
+
+  return {
+    slug: product.slug,
+    size: requestedItem.size,
+    colorKey: requestedItem.colorKey,
+    price: product.price,
+    qty: Math.max(1, Math.min(MAX_QUANTITY_PER_LINE, Number(requestedItem.qty) || 1)),
+  };
+}
+
+const toOrderCode = (sequence) =>
+  `AR-${String(1405000 + sequence * 37 + (Date.now() % 97)).slice(0, 7)}`;
+
+const normalizeCouponCode = (couponCode) => {
+  const code = String(couponCode ?? "").toUpperCase();
+  return COUPONS[code] ? code : null;
+};
+
+export async function POST(request) {
+  let body;
   try {
-    b = (await req.json()) ?? {};
+    body = (await request.json()) ?? {};
   } catch {
-    return NextResponse.json(
-      { ok: false, message: "درخواست نامعتبر است" },
-      { status: 400 },
-    );
+    return failure("درخواست نامعتبر است", 400);
   }
-  const c = b.customer || {};
-  if (
-    !c.name ||
-    !/^09\d{9}$/.test(c.mobile || "") ||
-    !c.address ||
-    !/^\d{10}$/.test(c.postal || "")
-  ) {
-    return NextResponse.json(
-      { ok: false, message: "اطلاعات گیرنده کامل نیست" },
-      { status: 422 },
-    );
-  }
-  // قیمت را از سمت سرور دوباره حساب می‌کنیم، نه از مرورگر.
-  const items = (Array.isArray(b.items) ? b.items : [])
+
+  const customer = body.customer || {};
+  if (!isRecipientComplete(customer)) return failure("اطلاعات گیرنده کامل نیست", 422);
+
+  const lines = (Array.isArray(body.items) ? body.items : [])
     .slice(0, MAX_LINES)
-    .map((i) => {
-      const p = getProduct(i?.slug);
-      // سایز باید برای همین محصول وجود داشته باشد و موجود باشد.
-      return p &&
-        p.sizes.includes(i.size) &&
-        !p.soldOut.includes(i.size) &&
-        p.colors.includes(i.colorKey)
-        ? {
-            slug: p.slug,
-            size: i.size,
-            colorKey: i.colorKey,
-            price: p.price,
-            qty: Math.max(1, Math.min(9, Number(i.qty) || 1)),
-          }
-        : null;
-    })
+    .map(toVerifiedLine)
     .filter(Boolean);
-  if (items.length === 0)
-    return NextResponse.json(
-      { ok: false, message: "سبد خرید خالی است" },
-      { status: 422 },
-    );
+  if (lines.length === 0) return failure("سبد خرید خالی است", 422);
 
-  const totals = calcTotals(items, b.coupon, b.shipping === "express");
-  await new Promise((r) => setTimeout(r, 900));
+  const shippingMethod = body.shipping === "express" ? "express" : "standard";
+  const couponCode = normalizeCouponCode(body.coupon);
+  const totals = calcTotals(lines, couponCode, shippingMethod === "express");
+  await wait(FAKE_PAYMENT_DELAY_MS);
 
-  const seq = store.length + 1;
-  const id = `o${Date.now().toString(36)}${seq}`;
-  const code = `AR-${String(1405000 + seq * 37 + (Date.now() % 97)).slice(0, 7)}`;
+  const repository = await getOrderRepository();
+  const sequence = await repository.nextSequence();
+  const createdAt = new Date().toISOString();
   const order = {
-    id,
-    code,
-    createdAt: new Date().toISOString(),
+    id: `o${Date.now().toString(36)}${sequence}`,
+    code: toOrderCode(sequence),
+    createdAt,
     status: "registered",
+    shippingMethod,
+    couponCode,
     totals,
+    items: lines,
+    customer: sanitizeCustomer(customer),
+    history: [{ status: "registered", at: createdAt, by: "مشتری" }],
   };
-  // فقط فیلدهای شناخته‌شده و کوتاه‌شده ذخیره می‌شوند، نه هر چیزی که مرورگر فرستاد.
-  const customer = {
-    name: text(c.name, 60),
-    mobile: text(c.mobile, 11),
-    province: text(c.province, 40),
-    city: text(c.city, 40),
-    address: text(c.address, 300),
-    postal: text(c.postal, 10),
-    note: text(c.note, 300),
-  };
-  store.unshift({ ...order, items, customer });
-  store.length = Math.min(store.length, MAX_STORED_ORDERS);
-  return NextResponse.json({ ok: true, order });
+  await repository.save(order);
+
+  // به مرورگر فقط خلاصه‌ی سفارش برمی‌گردد؛ همان شکلی که قبلاً بود.
+  const { id, code, status } = order;
+  return NextResponse.json({ ok: true, order: { id, code, createdAt, status, totals } });
 }

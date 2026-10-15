@@ -13,6 +13,11 @@ const nextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      {
+        // صفحه‌های کارکنان نباید در کش مرورگر یا CDN بمانند.
+        source: "/panel/:path*",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
     ];
   },
 };

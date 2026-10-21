@@ -25,6 +25,8 @@ export default function ClothHero() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // هالووین: پارچه‌ی سه‌بعدی نمی‌آید؛ فقط گرادیان بنفش، ماه و تزئین‌های متحرک (SeasonDecor) دیده می‌شوند.
+    if (document.documentElement.dataset.season === "halloween") return;
     const hasGL = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
     if (!hasGL || isConstrainedDevice()) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -35,8 +37,7 @@ export default function ClothHero() {
       import("./cloth-scene")
         .then((m) => {
           if (cancelled) return;
-          const halloween = document.documentElement.dataset.season === "halloween";
-          dispose = m.createClothScene(el, { staticFrame: reduced, colors: halloween ? { c1: 0xff6a10, c2: 0x3a1a66 } : undefined });
+          dispose = m.createClothScene(el, { staticFrame: reduced });
           setReady(true);
         })
         .catch(() => {});

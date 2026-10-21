@@ -95,6 +95,11 @@
     opacity: 0.9;
   }
 
+  /* بدون پارچه، پیام «پارچه را بکش» بی‌معنی است */
+  html[data-season="halloween"] .hero-hint {
+    display: none;
+  }
+
   /* ---------- هالووین: کدوهای آویزان از هدر ---------- */
   .hw-hang {
     position: fixed;

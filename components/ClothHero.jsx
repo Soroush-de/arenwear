@@ -35,7 +35,8 @@ export default function ClothHero() {
       import("./cloth-scene")
         .then((m) => {
           if (cancelled) return;
-          dispose = m.createClothScene(el, { staticFrame: reduced });
+          const halloween = document.documentElement.dataset.season === "halloween";
+          dispose = m.createClothScene(el, { staticFrame: reduced, colors: halloween ? { c1: 0xff6a10, c2: 0x3a1a66 } : undefined });
           setReady(true);
         })
         .catch(() => {});

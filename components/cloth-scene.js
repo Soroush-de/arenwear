@@ -47,7 +47,7 @@ void main(){
   gl_FragColor = vec4(col*vig, 1.0);
 }`;
 
-export function createClothScene(container, { staticFrame = false, onSlow } = {}) {
+export function createClothScene(container, { staticFrame = false, onSlow, colors } = {}) {
   const small = window.innerWidth < 800;
   const renderer = new WebGLRenderer({ antialias: !small, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.5));
@@ -62,7 +62,7 @@ export function createClothScene(container, { staticFrame = false, onSlow } = {}
 
   const uniforms = {
     uTime: { value: 0 }, uAmp: { value: 1 }, uStage: { value: 0.25 }, uPull: { value: 0 }, uMouse: { value: new Vector2(0, 0) },
-    uC1: { value: rgb(0xd01a2c) }, uC2: { value: rgb(0x4a4a4e) },
+    uC1: { value: rgb(colors?.c1 ?? 0xd01a2c) }, uC2: { value: rgb(colors?.c2 ?? 0x4a4a4e) },
   };
   const seg = small ? [64, 40] : [128, 76];
   const mesh = new Mesh(

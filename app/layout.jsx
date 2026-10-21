@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import { getSeason } from "@/lib/site-season";
 
 const vazir = localFont({
   src: "./fonts/Vazirmatn-Variable.woff2",
@@ -35,20 +36,22 @@ export const viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const season = await getSeason();
   return (
     <html
       lang="fa"
       dir="rtl"
       className={vazir.variable}
       data-theme="dark"
+      data-season={season}
       suppressHydrationWarning
     >
       <head>
         {/* تم ذخیره‌شده را قبل از اولین رنگ‌آمیزی اعمال می‌کند تا چشمک نزند. پیش‌فرض: تیره */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("aren-theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="light"?"#f7f5f0":"#0b0b0c"}}catch(e){}`,
+            __html: `try{if(${season === "halloween"})sessionStorage.getItem("aren-hw")?document.documentElement.dataset.hwSeen="1":sessionStorage.setItem("aren-hw","1")}catch(e){}try{var t=localStorage.getItem("aren-theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="light"?"#f7f5f0":"#0b0b0c"}}catch(e){}`,
           }}
         />
       </head>

@@ -12,6 +12,12 @@ import { fa } from "@/lib/format";
 import LogoShape from "@/components/LogoShape";
 import JsonLd from "@/components/JsonLd";
 import { organizationJsonLd } from "@/lib/seo";
+import { getSeason } from "@/lib/site-season";
+
+const HERO_BADGE = { halloween: "ویژه‌ی هالووین", blackfriday: "بلک فرایدی" };
+const HERO_LINE = {
+  halloween: "این هالووین از هیچ‌چیز نترس؛ جز تمام شدن سایزت.",
+};
 
 export const metadata = { alternates: { canonical: "/" } };
 
@@ -24,6 +30,7 @@ const ACT_ART = {
 
 export default async function Home() {
   const products = await listPublishedProducts();
+  const season = await getSeason();
   const fresh = products.filter((p) => p.tag === "new");
   const best = products
     .filter((p) => p.tag === "best" || p.tag === "sale")
@@ -38,7 +45,7 @@ export default async function Home() {
         <div className="hero-shade" />
         <div className="hero-in">
           <p className="hero-season" data-in style={{ "--i": 0 }}>
-            کالکشن پاییز ۱۴۰۵
+            {HERO_BADGE[season] ?? "کالکشن پاییز ۱۴۰۵"}
           </p>
           <h1 className="hero-title" aria-label="Aren Wear" data-in style={{ "--i": 1 }}>
             <LogoShape />
@@ -47,7 +54,7 @@ export default async function Home() {
             {site.tagline}
           </p>
           <p className="hero-line" data-in style={{ "--i": 3 }}>
-            لباسی که با تو می‌دود، نه جلوی تو را می‌گیرد.
+            {HERO_LINE[season] ?? "لباسی که با تو می‌دود، نه جلوی تو را می‌گیرد."}
           </p>
           <div className="hero-cta" data-in style={{ "--i": 4 }}>
             <Link href="/shop" className="btn">

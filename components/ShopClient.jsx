@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import ProductCard from "./ProductCard";
+import SiteSelect from "./SiteSelect";
 import { ACTIVITIES, CATEGORIES, COLORS, GENDERS } from "@/lib/products";
 import { fa, money } from "@/lib/format";
 
@@ -139,12 +140,9 @@ export default function ShopClient({ products }) {
           فیلترها{activeCount > 0 && <span className="pill">{fa(activeCount)}</span>}
         </button>
         <p className="muted count" aria-live="polite">{fa(list.length)} نتیجه</p>
-        <label className="sort">
-          <span className="sr">مرتب‌سازی</span>
-          <select value={f.sort} onChange={(e) => set({ sort: e.target.value })}>
-            {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
-        </label>
+        <div className="sort">
+          <SiteSelect label="مرتب‌سازی" value={f.sort} options={SORTS} onChange={(sort) => set({ sort })} />
+        </div>
       </div>
 
       <div className="shop-layout">

@@ -15,14 +15,6 @@ function PasswordField() {
     <label className="pn-form-field">
       <span className="pn-form-label">رمز عبور</span>
       <span className="pn-input-wrap">
-        <input
-          className="pn-input"
-          name="password"
-          type={isVisible ? "text" : "password"}
-          autoComplete="current-password"
-          dir="ltr"
-          required
-        />
         <button
           type="button"
           className="pn-input-action"
@@ -31,6 +23,14 @@ function PasswordField() {
         >
           {isVisible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
         </button>
+        <input
+          className="pn-input"
+          name="password"
+          type={isVisible ? "text" : "password"}
+          autoComplete="current-password"
+          // dir="ltr"
+          required
+        />
       </span>
     </label>
   );
@@ -63,7 +63,7 @@ export default function LoginForm({ developmentHint }) {
               name="username"
               autoComplete="username"
               defaultValue={state.username}
-              dir="ltr"
+              // dir="ltr"
               autoCapitalize="none"
               spellCheck={false}
               required

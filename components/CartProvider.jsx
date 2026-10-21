@@ -65,7 +65,7 @@ export function CartProvider({ children }) {
   const add = useCallback((product, { size, color, qty = 1 }) => {
     dispatch({
       type: "add",
-      item: { key: `${product.id}-${size}-${color.key}`, id: product.id, slug: product.slug, name: product.name, category: product.category, colorKey: color.key, colorName: color.name, colorHex: color.hex, size, price: product.price, qty },
+      item: { key: `${product.id}-${size}-${color.key}`, id: product.id, slug: product.slug, name: product.name, category: product.category, colorKey: color.key, colorName: color.name, colorHex: color.hex, size, price: product.price, image: product.images?.[0] ?? null, qty },
     });
   }, []);
 

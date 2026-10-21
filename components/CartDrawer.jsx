@@ -2,9 +2,11 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useCart } from "./CartProvider";
 import GarmentArt from "./GarmentArt";
 import { FREE_SHIP } from "@/lib/pricing";
+import { validPhoto } from "@/lib/product-images";
 import { fa, toman, money } from "@/lib/format";
 
 export function RunnerTrack({ subtotal, discount = 0 }) {
@@ -52,14 +54,18 @@ export function CartLine({ item, compact = false }) {
     <li className={`line${compact ? " compact" : ""}`}>
       <Link
         href={`/product/${item.slug}`}
-        className="line-art"
+        className={`line-art${validPhoto(item.image) ? " has-photo" : ""}`}
         aria-label={item.name}
       >
-        <GarmentArt
-          type={item.category}
-          color={item.colorHex}
-          label={item.name}
-        />
+        {validPhoto(item.image) ? (
+          <Image src={item.image} alt="" fill sizes="96px" className="photo" />
+        ) : (
+          <GarmentArt
+            type={item.category}
+            color={item.colorHex}
+            label={item.name}
+          />
+        )}
       </Link>
       <div className="line-body">
         <Link href={`/product/${item.slug}`} className="line-name">

@@ -5,10 +5,15 @@ import GarmentArt from "@/components/GarmentArt";
 import Reveal from "@/components/Reveal";
 import Branches from "@/components/Branches";
 import Dial from "@/components/Dial";
-import { ACTIVITIES, products, getProduct } from "@/lib/products";
+import { ACTIVITIES } from "@/lib/products";
+import { listPublishedProducts } from "@/lib/product-store";
 import { site } from "@/lib/site";
 import { fa } from "@/lib/format";
 import LogoShape from "@/components/LogoShape";
+import JsonLd from "@/components/JsonLd";
+import { organizationJsonLd } from "@/lib/seo";
+
+export const metadata = { alternates: { canonical: "/" } };
 
 const ACT_ART = {
   run: ["shoes", "#e0212f"],
@@ -17,15 +22,17 @@ const ACT_ART = {
   daily: ["hoodie", "#8b8d92"],
 };
 
-export default function Home() {
+export default async function Home() {
+  const products = await listPublishedProducts();
   const fresh = products.filter((p) => p.tag === "new");
   const best = products
     .filter((p) => p.tag === "best" || p.tag === "sale")
     .slice(0, 4);
-  const spot = getProduct("seamless-legging-women");
+  const spot = products.find((p) => p.slug === "seamless-legging-women");
 
   return (
     <>
+      <JsonLd data={organizationJsonLd()} />
       <section className="hero" aria-label="Aren Wear">
         <ClothHero />
         <div className="hero-shade" />

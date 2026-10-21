@@ -75,7 +75,7 @@ export default function CartView() {
           </div>
           <div className="stack">
             <CouponBox />
-            <Summary cta={<Link href="/checkout" className="btn block">ادامه و ثبت سفارش</Link>} />
+            <Summary cta={<Link href="/checkout" className="bg-[#E11D2E] dark:bg-[#EE2A3B] rounded-full w-full h-12 px-6.5 text-white flex justify-center items-center">ادامه و ثبت سفارش</Link>} />
           </div>
         </div>
       )}

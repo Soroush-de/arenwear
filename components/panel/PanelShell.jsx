@@ -1,5 +1,6 @@
 import { ExternalLink, LogOut } from "lucide-react";
 import LogoShape from "@/components/LogoShape";
+import PanelNav from "./PanelNav";
 import PanelThemeToggle from "./PanelThemeToggle";
 import { signOutAction } from "@/app/(panel)/panel/(secured)/actions";
 
@@ -17,9 +18,9 @@ export default function PanelShell({ session, children }) {
 
           <div className="pn-topbar-actions">
             {/* لینک معمولی (نه Link) تا بین پنل و سایت بارگذاری کامل شود و استایل‌ها قاطی نشوند */}
-            <a href="/" className="pn-topbar-link">
+            <a href="/" className="pn-topbar-link" aria-label="مشاهده‌ی سایت">
               <ExternalLink size={16} aria-hidden="true" />
-              <span>مشاهده‌ی سایت</span>
+              <span className="pn-topbar-link-text">مشاهده‌ی سایت</span>
             </a>
 
             <PanelThemeToggle />
@@ -42,6 +43,8 @@ export default function PanelShell({ session, children }) {
           </div>
         </div>
       </header>
+
+      <PanelNav />
 
       <main className="pn-main">{children}</main>
     </>

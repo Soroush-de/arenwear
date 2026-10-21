@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import GarmentArt from "./GarmentArt";
 import { useCart } from "./CartProvider";
 import { COLORS, categoryLabel, percentOff } from "@/lib/products";
@@ -18,6 +19,7 @@ export default function ProductCard({ product, priority = false }) {
   const color = { key, ...COLORS[key] };
   const liked = wish.includes(product.id);
   const off = percentOff(product);
+  const photo = product.images?.[0];
 
   const pick = (size) => {
     add(product, { size, color, qty: 1 });
@@ -26,10 +28,16 @@ export default function ProductCard({ product, priority = false }) {
 
   return (
     <article className="card">
-      <div className="tile">
+      <div className={`tile${photo ? " has-photo" : ""}`}>
         <Link href={`/product/${product.slug}`} className="tile-link" aria-label={product.name} tabIndex={-1}>
-          <span className="tile-word" aria-hidden="true"><LogoShape /></span>
-          <GarmentArt type={product.category} color={color.hex} label={`${product.name}، ${color.name}`} />
+          {photo ? (
+            <Image src={photo} alt={product.name} fill sizes="(max-width: 699px) 50vw, (max-width: 1199px) 33vw, 25vw" priority={priority} className="photo" />
+          ) : (
+            <>
+              <span className="tile-word" aria-hidden="true"><LogoShape /></span>
+              <GarmentArt type={product.category} color={color.hex} label={`${product.name}، ${color.name}`} />
+            </>
+          )}
         </Link>
         <div className="badges">
           {product.tag && <span className={`badge ${product.tag}`}>{TAGS[product.tag]}</span>}

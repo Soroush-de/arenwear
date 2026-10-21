@@ -7,7 +7,7 @@ import { fa } from "@/lib/format";
 const PAGE_SIZE_OPTIONS = PAGE_SIZES.map((size) => ({ id: String(size), label: fa(size) }));
 
 // در راست‌به‌چپ، «قبلی» به راست و «بعدی» به چپ اشاره می‌کند.
-export default function OrdersPagination({ pagination, onPageChange, onPageSizeChange }) {
+export default function OrdersPagination({ pagination, onPageChange, onPageSizeChange, itemLabel = "سفارش" }) {
   const { page, pageCount, pageSize, total, firstItemNumber, lastItemNumber } = pagination;
   const pageItems = buildPageItems(page, pageCount);
 
@@ -15,7 +15,7 @@ export default function OrdersPagination({ pagination, onPageChange, onPageSizeC
     <div className="pn-pagination">
       <p className="pn-pagination-summary">
         نمایش <strong>{fa(firstItemNumber)}</strong> تا <strong>{fa(lastItemNumber)}</strong> از{" "}
-        <strong>{fa(total)}</strong> سفارش
+        <strong>{fa(total)}</strong> {itemLabel}
       </p>
 
       <nav className="pn-pages" aria-label="صفحه‌بندی">
@@ -29,16 +29,20 @@ export default function OrdersPagination({ pagination, onPageChange, onPageSizeC
           <ChevronRight size={18} aria-hidden="true" />
         </button>
 
+        <span className="pn-pages-compact" aria-live="polite">
+          صفحه‌ی <strong>{fa(page)}</strong> از {fa(pageCount)}
+        </span>
+
         {pageItems.map((item, index) =>
           item === ELLIPSIS ? (
-            <span key={`${ELLIPSIS}-${index}`} className="pn-page-gap" aria-hidden="true">
+            <span key={`${ELLIPSIS}-${index}`} className="pn-page-gap pn-page-number" aria-hidden="true">
               …
             </span>
           ) : (
             <button
               key={item}
               type="button"
-              className="pn-page-button"
+              className="pn-page-button pn-page-number"
               aria-current={item === page ? "page" : undefined}
               aria-label={`صفحه‌ی ${fa(item)}`}
               onClick={() => onPageChange(item)}

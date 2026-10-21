@@ -1,5 +1,6 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
-import { getProduct } from "@/lib/products";
+import { findPublishedProduct } from "@/lib/product-store";
 import { calcTotals, COUPONS } from "@/lib/pricing";
 import { getOrderRepository } from "@/lib/order-store";
 
@@ -32,8 +33,8 @@ const sanitizeCustomer = (customer) => ({
 });
 
 // قیمت از سمت سرور دوباره حساب می‌شود، نه از مرورگر؛ سایز و رنگ هم باید برای همان محصول موجود باشند.
-function toVerifiedLine(requestedItem) {
-  const product = getProduct(requestedItem?.slug);
+async function toVerifiedLine(requestedItem) {
+  const product = await findPublishedProduct(requestedItem?.slug);
   const isPurchasable =
     product &&
     product.sizes.includes(requestedItem.size) &&
@@ -69,10 +70,8 @@ export async function POST(request) {
   const customer = body.customer || {};
   if (!isRecipientComplete(customer)) return failure("اطلاعات گیرنده کامل نیست", 422);
 
-  const lines = (Array.isArray(body.items) ? body.items : [])
-    .slice(0, MAX_LINES)
-    .map(toVerifiedLine)
-    .filter(Boolean);
+  const requestedItems = (Array.isArray(body.items) ? body.items : []).slice(0, MAX_LINES);
+  const lines = (await Promise.all(requestedItems.map(toVerifiedLine))).filter(Boolean);
   if (lines.length === 0) return failure("سبد خرید خالی است", 422);
 
   const shippingMethod = body.shipping === "express" ? "express" : "standard";
@@ -84,7 +83,8 @@ export async function POST(request) {
   const sequence = await repository.nextSequence();
   const createdAt = new Date().toISOString();
   const order = {
-    id: `o${Date.now().toString(36)}${sequence}`,
+    // بخش تصادفی، شناسه را غیرقابل‌حدس می‌کند (پیگیری سفارش فقط با همین شناسه است).
+    id: `o${Date.now().toString(36)}${sequence}${randomBytes(6).toString("hex")}`,
     code: toOrderCode(sequence),
     createdAt,
     status: "registered",

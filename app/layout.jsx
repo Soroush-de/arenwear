@@ -26,6 +26,7 @@ export const metadata = {
     title: "Aren Wear | MOVE & OUTRUN",
     description: DESC,
   },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport = {
   themeColor: "#0b0b0c",

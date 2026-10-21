@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FilterX, Search, X } from "lucide-react";
+import { ChevronDown, FilterX, Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@heroui/react";
 import FilterSelect from "./FilterSelect";
 import DateRangeFilter from "./DateRangeFilter";
@@ -42,10 +42,13 @@ function useDebouncedSearch(committedSearch, onCommit) {
 
 export default function OrderFilters({ filters, cities, activeFilterCount, onChange, onReset }) {
   const [searchDraft, setSearchDraft] = useDebouncedSearch(filters.search, (search) => onChange({ search }));
+  // روی موبایل فقط جستجو دیده می‌شود و بقیه‌ی فیلترها پشت یک دکمه‌اند؛ روی دسکتاپ همیشه باز است.
+  const [isExpanded, setIsExpanded] = useState(false);
+  const extraFilterCount = Math.max(activeFilterCount - (filters.search ? 1 : 0), 0);
 
   return (
-    <section className="pn-card pn-filters" aria-label="فیلتر سفارش‌ها">
-      <div className="pn-filters-grid">
+    <section className="pn-card pn-filters" aria-label="فیلتر سفارش‌ها" data-expanded={isExpanded ? "true" : "false"}>
+      <div className="pn-filters-grid" id="pn-filters-extra">
         <label className="pn-search">
           <span className="pn-field-label">جستجو</span>
           <span className="pn-search-box">
@@ -55,6 +58,7 @@ export default function OrderFilters({ filters, cities, activeFilterCount, onCha
               value={searchDraft}
               onChange={(event) => setSearchDraft(event.target.value)}
               placeholder="کد سفارش، نام یا موبایل مشتری…"
+              enterKeyHint="search"
             />
             {searchDraft && (
               <button type="button" className="pn-search-clear" onClick={() => setSearchDraft("")} aria-label="پاک‌کردن جستجو">
@@ -63,6 +67,19 @@ export default function OrderFilters({ filters, cities, activeFilterCount, onCha
             )}
           </span>
         </label>
+
+        <button
+          type="button"
+          className="pn-filters-toggle"
+          aria-expanded={isExpanded}
+          aria-controls="pn-filters-extra"
+          onClick={() => setIsExpanded((expanded) => !expanded)}
+        >
+          <SlidersHorizontal size={18} aria-hidden="true" />
+          <span>فیلتر تاریخ، ارسال، شهر و مبلغ</span>
+          {extraFilterCount > 0 && <span className="pn-filters-toggle-count">{fa(extraFilterCount)}</span>}
+          <ChevronDown size={18} className="pn-filters-toggle-chevron" aria-hidden="true" />
+        </button>
 
         <DateRangeFilter
           dateFrom={filters.dateFrom}

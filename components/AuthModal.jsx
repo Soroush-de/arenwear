@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Field from "./Field";
+import { useDialog } from "./useDialog";
 import { useCart } from "./CartProvider";
 import { useCustomer } from "./CustomerProvider";
 import { validateCustomer } from "@/lib/customer";
@@ -13,16 +14,7 @@ function AuthDialog() {
   const [errors, setErrors] = useState({});
   const nameInput = useRef(null);
 
-  useEffect(() => {
-    nameInput.current?.focus();
-    const onKey = (e) => e.key === "Escape" && closeAuth();
-    document.addEventListener("keydown", onKey);
-    document.documentElement.classList.add("lock");
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.documentElement.classList.remove("lock");
-    };
-  }, [closeAuth]);
+  const panel = useDialog({ open: true, onClose: closeAuth, initialFocus: nameInput });
 
   const change = (field) => (e) => {
     setValues((s) => ({ ...s, [field]: e.target.value }));
@@ -40,7 +32,7 @@ function AuthDialog() {
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" onClick={closeAuth}>
-      <form className="modal-in" onClick={(e) => e.stopPropagation()} onSubmit={submit} noValidate>
+      <form ref={panel} className="modal-in" onClick={(e) => e.stopPropagation()} onSubmit={submit} noValidate>
         <div className="sheet-head">
           <h2 id="auth-title">ورود یا ثبت‌نام</h2>
           <button type="button" className="icon-btn" onClick={closeAuth} aria-label="بستن">

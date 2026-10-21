@@ -47,7 +47,7 @@ void main(){
   gl_FragColor = vec4(col*vig, 1.0);
 }`;
 
-export function createClothScene(container, { staticFrame = false } = {}) {
+export function createClothScene(container, { staticFrame = false, onSlow } = {}) {
   const small = window.innerWidth < 800;
   const renderer = new WebGLRenderer({ antialias: !small, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.5));
@@ -85,6 +85,10 @@ export function createClothScene(container, { staticFrame = false } = {}) {
   ro.observe(container);
 
   let raf = 0, running = false, mx = 0, my = 0, tmx = 0, tmy = 0, pull = 0, tpull = 0, t0 = 0;
+  // محافظ نرخ فریم: ۲۰ فریم اول (کامپایل شیدر) نادیده گرفته می‌شود؛ اگر بیش از ۶۰٪ از ۱۰۰ فریم بعدی
+  // بالای ۴۰ میلی‌ثانیه (کمتر از ۲۵ فریم در ثانیه) باشد، انیمیشن می‌ایستد و آخرین فریم می‌ماند.
+  const WARMUP_FRAMES = 20, SAMPLE_FRAMES = 100, SLOW_FRAME_MS = 40, SLOW_SHARE = 0.6;
+  let frames = 0, slowFrames = 0, lastT = 0, degraded = false;
   const setPointer = (e) => {
     const r = container.getBoundingClientRect();
     tmx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
@@ -103,6 +107,11 @@ export function createClothScene(container, { staticFrame = false } = {}) {
   const frame = (t) => {
     raf = requestAnimationFrame(frame);
     if (!t0) t0 = t;
+    if (lastT && frames < WARMUP_FRAMES + SAMPLE_FRAMES) {
+      frames++;
+      if (frames > WARMUP_FRAMES && t - lastT > SLOW_FRAME_MS) slowFrames++;
+    }
+    lastT = t;
     const s = (t - t0) * 0.001;
     mx += (tmx - mx) * 0.07; my += (tmy - my) * 0.07; pull += (tpull - pull) * 0.08;
     uniforms.uTime.value = s;
@@ -112,8 +121,13 @@ export function createClothScene(container, { staticFrame = false } = {}) {
     uniforms.uMouse.value.set(mx, my);
     mesh.rotation.x = -0.62 + my * 0.04;
     renderer.render(scene, camera);
+    if (frames === WARMUP_FRAMES + SAMPLE_FRAMES && slowFrames > SAMPLE_FRAMES * SLOW_SHARE) {
+      degraded = true;
+      stop();
+      onSlow?.();
+    }
   };
-  const start = () => { if (!running && !staticFrame) { running = true; raf = requestAnimationFrame(frame); } };
+  const start = () => { if (!running && !staticFrame && !degraded) { running = true; lastT = 0; raf = requestAnimationFrame(frame); } };
   const stop = () => { running = false; cancelAnimationFrame(raf); };
   const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()));
   io.observe(container);

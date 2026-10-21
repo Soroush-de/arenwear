@@ -2,13 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { TextArea } from "@heroui/react";
 import { useRouter } from "next/navigation";
+import Field from "./Field";
+import SiteSelect from "./SiteSelect";
 import { useCart } from "./CartProvider";
 import { CouponBox, Summary } from "./CartView";
 import GarmentArt from "./GarmentArt";
 import { calcTotals, EXPRESS_COST, SHIP_COST } from "@/lib/pricing";
 import { fa, MOBILE, toEn, toman } from "@/lib/format";
 import { ORDERS_KEY } from "@/lib/orders";
+import { validPhoto } from "@/lib/product-images";
 
 const PROVINCES = [
   "اصفهان",
@@ -23,20 +28,6 @@ const PROVINCES = [
   "گیلان",
   "سایر استان‌ها",
 ];
-
-function Field({ id, label, children, error }) {
-  return (
-    <div className={`fld${error ? " field-err" : ""}`}>
-      <label htmlFor={id}>{label}</label>
-      {children}
-      {error ? (
-        <p className="err" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
 
 export default function CheckoutView() {
   const c = useCart();
@@ -169,15 +160,12 @@ export default function CheckoutView() {
                 />
               </Field>
               <Field id="province" label="استان" error={err.province}>
-                <select
-                  id="province"
+                <SiteSelect
+                  label="استان"
                   value={v.province}
-                  onChange={set("province")}
-                >
-                  {PROVINCES.map((p) => (
-                    <option key={p}>{p}</option>
-                  ))}
-                </select>
+                  options={PROVINCES.map((p) => ({ id: p, label: p }))}
+                  onChange={(province) => set("province")({ target: { value: province } })}
+                />
               </Field>
               <Field id="city" label="شهر" error={err.city}>
                 <input
@@ -189,9 +177,9 @@ export default function CheckoutView() {
               </Field>
             </div>
             <Field id="address" label="نشانی کامل" error={err.address}>
-              <textarea
+              <TextArea
                 id="address"
-                rows="3"
+                minLength={1}
                 autoComplete="street-address"
                 value={v.address}
                 onChange={set("address")}
@@ -268,12 +256,16 @@ export default function CheckoutView() {
             <ul className="mini">
               {c.items.map((i) => (
                 <li key={i.key}>
-                  <span className="mini-art">
-                    <GarmentArt
-                      type={i.category}
-                      color={i.colorHex}
-                      label={i.name}
-                    />
+                  <span className={`mini-art${validPhoto(i.image) ? " has-photo" : ""}`}>
+                    {validPhoto(i.image) ? (
+                      <Image src={i.image} alt="" fill sizes="56px" className="photo" />
+                    ) : (
+                      <GarmentArt
+                        type={i.category}
+                        color={i.colorHex}
+                        label={i.name}
+                      />
+                    )}
                   </span>
                   <span className="mini-txt">
                     <b>{i.name}</b>
@@ -318,7 +310,7 @@ export default function CheckoutView() {
               {busy ? "در حال اتصال به درگاه…" : `پرداخت ${toman(t.total)}`}
             </button>
             <p className="muted hint">
-              با ثبت سفارش، قوانین و شرایط آرن را می‌پذیری.
+              با ثبت سفارش، <Link href="/terms" className="textlink">قوانین و مقررات</Link> و <Link href="/privacy" className="textlink">حریم خصوصی</Link> آرن را می‌پذیری.
             </p>
           </div>
         </div>

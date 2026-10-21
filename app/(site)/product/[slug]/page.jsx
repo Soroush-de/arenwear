@@ -1,20 +1,46 @@
 import { notFound } from "next/navigation";
 import ProductView from "@/components/ProductView";
-import { allProducts, getProduct, relatedTo, categoryLabel } from "@/lib/products";
+import JsonLd from "@/components/JsonLd";
+import { productJsonLd } from "@/lib/seo";
+import { productPhotos } from "@/lib/product-images";
+import { relatedTo, categoryLabel } from "@/lib/products";
+import { findPublishedProduct, listPublishedProducts } from "@/lib/product-store";
 
-export function generateStaticParams() {
-  return allProducts().map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await listPublishedProducts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const p = getProduct(slug);
-  return p ? { title: p.name, description: p.desc } : { title: "محصول پیدا نشد" };
+  const p = await findPublishedProduct(slug);
+  if (!p) return { title: "محصول پیدا نشد" };
+  const photo = productPhotos(p)[0];
+  return {
+    title: p.name,
+    description: p.desc,
+    alternates: { canonical: `/product/${p.slug}` },
+    // openGraph فرزند کل openGraph والد را عوض می‌کند، پس مقدارهای ثابت را دوباره می‌آوریم.
+    openGraph: {
+      type: "website",
+      locale: "fa_IR",
+      siteName: "Aren Wear",
+      title: p.name,
+      description: p.desc,
+      url: `/product/${p.slug}`,
+      ...(photo ? { images: [{ url: photo, alt: p.name }] } : {}),
+    },
+  };
 }
 
 export default async function ProductPage({ params }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await findPublishedProduct(slug);
   if (!product) notFound();
-  return <ProductView product={product} related={relatedTo(product)} catLabel={categoryLabel(product.category)} />;
+  const jsonLd = productJsonLd(product);
+  return (
+    <>
+      {jsonLd && <JsonLd data={jsonLd} />}
+      <ProductView product={product} related={relatedTo(product, 4, await listPublishedProducts())} catLabel={categoryLabel(product.category)} />
+    </>
+  );
 }

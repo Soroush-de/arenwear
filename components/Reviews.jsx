@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TextArea } from "@heroui/react";
 import Field from "./Field";
 import { useCart } from "./CartProvider";
 import { useCustomer } from "./CustomerProvider";
@@ -83,9 +84,9 @@ function ReviewForm({ slug, customer, onAdded }) {
         )}
       </fieldset>
       <Field id="review-text" label="نظرت درباره‌ی این محصول" error={errors.text}>
-        <textarea
+        <TextArea
           id="review-text"
-          rows="4"
+          rows={1}
           maxLength={REVIEW_TEXT_MAX}
           value={draft.text}
           onChange={(e) => change("text", e.target.value)}

@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import GarmentArt from "./GarmentArt";
 import Dial from "./Dial";
 import ProductCard from "./ProductCard";
+import { useDialog } from "./useDialog";
 import { useCart } from "./CartProvider";
 import { COLORS, percentOff } from "@/lib/products";
 import { fa, money, toman } from "@/lib/format";
@@ -29,6 +31,7 @@ export default function ProductView({ product, related, catLabel }) {
   const [size, setSize] = useState("");
   const [qty, setQty] = useState(1);
   const [guide, setGuide] = useState(false);
+  const guidePanel = useDialog({ open: guide, onClose: () => setGuide(false) });
   const [err, setErr] = useState(false);
 
   const key = product.colors[ci];
@@ -53,6 +56,11 @@ export default function ProductView({ product, related, catLabel }) {
     { label: "روی تیره", cls: "v2" },
   ];
 
+  // محصول با عکس: گالری عکس‌ها؛ بدون عکس: همان گرافیک SVG با سه نما.
+  const photos = product.images ?? [];
+  const photoIndex = Math.min(view, Math.max(photos.length - 1, 0));
+  const stepPhoto = (delta) => setView((photoIndex + delta + photos.length) % photos.length);
+
   return (
     <div className="page pdp">
       <nav className="crumbs" aria-label="مسیر">
@@ -61,25 +69,51 @@ export default function ProductView({ product, related, catLabel }) {
 
       <div className="pdp-grid">
         <div className="gallery">
-          <div className={`stage ${views[view].cls}`}>
-            <span className="tile-word" aria-hidden="true"><LogoShape /></span>
-            <div className="stage-art"><GarmentArt type={product.category} color={color.hex} label={`${product.name}، ${color.name}`} /></div>
-            {off > 0 && <span className="badge off big">{fa(off)}٪ تخفیف</span>}
-          </div>
-          <div className="thumbs" role="group" aria-label="نماهای محصول">
-            {views.map((v, i) => (
-              <button key={v.cls} type="button" className={`thumb ${v.cls}${i === view ? " on" : ""}`} aria-pressed={i === view} onClick={() => setView(i)}>
-                <GarmentArt type={product.category} color={color.hex} label={v.label} />
-                <span>{v.label}</span>
-              </button>
-            ))}
-          </div>
+          {photos.length > 0 ? (
+            <>
+              <div className="stage has-photo">
+                <Image src={photos[photoIndex]} alt={`${product.name}، تصویر ${fa(photoIndex + 1)}`} fill sizes="(max-width: 959px) 100vw, 50vw" priority={photoIndex === 0} className="photo" />
+                {photos.length > 1 && (
+                  <>
+                    {/* جهت فلش‌ها برای راست‌به‌چپ است: «قبلی» سمت شروع (راست) و «بعدی» سمت پایان (چپ). */}
+                    <button type="button" className="stage-nav prev" onClick={() => stepPhoto(-1)} aria-label="تصویر قبلی"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+                    <button type="button" className="stage-nav next" onClick={() => stepPhoto(1)} aria-label="تصویر بعدی"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+                  </>
+                )}
+                {off > 0 && <span className="badge off big">{fa(off)}٪ تخفیف</span>}
+              </div>
+              {photos.length > 1 && (
+                <div className="thumbs photos" role="group" aria-label="تصویرهای محصول">
+                  {photos.map((src, i) => (
+                    <button key={src} type="button" className={`thumb photo-thumb has-photo${i === photoIndex ? " on" : ""}`} aria-pressed={i === photoIndex} aria-label={`نمایش تصویر ${fa(i + 1)}`} onClick={() => setView(i)}>
+                      <Image src={src} alt="" fill sizes="120px" className="photo" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div className={`stage ${views[view].cls}`}>
+                <span className="tile-word" aria-hidden="true"><LogoShape /></span>
+                <div className="stage-art"><GarmentArt type={product.category} color={color.hex} label={`${product.name}، ${color.name}`} /></div>
+                {off > 0 && <span className="badge off big">{fa(off)}٪ تخفیف</span>}
+              </div>
+              <div className="thumbs" role="group" aria-label="نماهای محصول">
+                {views.map((v, i) => (
+                  <button key={v.cls} type="button" className={`thumb ${v.cls}${i === view ? " on" : ""}`} aria-pressed={i === view} onClick={() => setView(i)}>
+                    <GarmentArt type={product.category} color={color.hex} label={v.label} />
+                    <span>{v.label}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
-
         <div className="info">
           <p className="eyebrow">{catLabel}{product.tag === "new" ? " · جدید" : product.tag === "best" ? " · پرفروش" : ""}</p>
           <h1>{product.name}</h1>
-          <p className="rating"><span aria-hidden="true">★</span> {fa(product.rating.toFixed(1))} <small className="muted">({fa(product.reviews)} نظر)</small></p>
+          {product.reviews > 0 && <p className="rating"><span aria-hidden="true">★</span> {fa(product.rating.toFixed(1))} <small className="muted">({fa(product.reviews)} نظر)</small></p>}
 
           <div className="price-row big">
             <b className="price">{money(product.price)} <small>تومان</small></b>
@@ -154,7 +188,7 @@ export default function ProductView({ product, related, catLabel }) {
 
       {guide && (
         <div className="modal" role="dialog" aria-modal="true" aria-label="راهنمای سایز" onClick={() => setGuide(false)}>
-          <div className="modal-in" onClick={(e) => e.stopPropagation()}>
+          <div ref={guidePanel} className="modal-in" onClick={(e) => e.stopPropagation()}>
             <div className="sheet-head"><h2>راهنمای سایز</h2><button type="button" className="icon-btn" onClick={() => setGuide(false)} aria-label="بستن">×</button></div>
             <div className="table-wrap">
               <table>

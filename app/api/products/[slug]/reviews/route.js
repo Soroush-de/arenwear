@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getProduct } from "@/lib/products";
+import { findPublishedProduct } from "@/lib/product-store";
 import { validateCustomer } from "@/lib/customer";
 import { toEn } from "@/lib/format";
 import { validateReview } from "@/lib/reviews";
@@ -14,13 +14,13 @@ const fail = (message, status) => NextResponse.json({ ok: false, message }, { st
 
 export async function GET(_req, { params }) {
   const { slug } = await params;
-  if (!getProduct(slug)) return fail("محصول پیدا نشد", 404);
+  if (!(await findPublishedProduct(slug))) return fail("محصول پیدا نشد", 404);
   return NextResponse.json({ ok: true, items: reviewsBySlug.get(slug) || [] });
 }
 
 export async function POST(req, { params }) {
   const { slug } = await params;
-  if (!getProduct(slug)) return fail("محصول پیدا نشد", 404);
+  if (!(await findPublishedProduct(slug))) return fail("محصول پیدا نشد", 404);
 
   let body;
   try {

@@ -1,18 +1,20 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
 import { useCart } from "./CartProvider";
 import ProductCard from "./ProductCard";
 import { useCustomer } from "./CustomerProvider";
 import { loadOrders } from "./OrderView";
-import { products } from "@/lib/products";
+import { STATUS_TEXT, useLiveOrders } from "./useLiveOrders";
 import { fa, toman } from "@/lib/format";
 import { ordersOfMobile } from "@/lib/orders";
 
-export default function AccountView() {
+export default function AccountView({ products }) {
   const { wish } = useCart();
   const { customer, ready, openAuth, signOut } = useCustomer();
-  const orders = customer ? ordersOfMobile(loadOrders(), customer.mobile) : null;
+  const localOrders = useMemo(() => (customer ? ordersOfMobile(loadOrders(), customer.mobile) : null), [customer]);
+  const orders = useLiveOrders(localOrders);
   const liked = products.filter((p) => wish.includes(p.id));
 
   return (
@@ -29,7 +31,12 @@ export default function AccountView() {
           <ul className="orders">
             {orders.map((o) => (
               <li key={o.id}>
-                <div><b dir="ltr" className="code">{o.code}</b><p className="muted">{fa(o.items.reduce((n, i) => n + i.qty, 0))} کالا</p></div>
+                <div>
+                  <b dir="ltr" className="code">{o.code}</b>
+                  <p className="muted">{fa(o.items.reduce((n, i) => n + i.qty, 0))} کالا</p>
+                  {o.status && STATUS_TEXT[o.status] && <span className="ord-status" data-tone={STATUS_TEXT[o.status].tone}>{STATUS_TEXT[o.status].label}</span>}
+                  {o.trackingCode && o.status === "shipped" && <p className="muted ord-track">کد رهگیری: <b dir="ltr" className="code">{o.trackingCode}</b></p>}
+                </div>
                 <b>{toman(o.totals.total)}</b>
                 <Link href={`/order/${o.id}`} className="btn ghost sm">جزئیات</Link>
               </li>

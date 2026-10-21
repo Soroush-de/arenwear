@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import ShopClient from "@/components/ShopClient";
-import { allProducts } from "@/lib/products";
+import { listPublishedProducts } from "@/lib/product-store";
 
-export const metadata = { title: "فروشگاه", description: "همه‌ی لباس، کفش و اکسسوری ورزشی آرن؛ با فیلتر بر اساس فعالیت، سایز، رنگ و قیمت." };
+export const metadata = { title: "فروشگاه", alternates: { canonical: "/shop" }, description: "همه‌ی لباس، کفش و اکسسوری ورزشی آرن؛ با فیلتر بر اساس فعالیت، سایز، رنگ و قیمت." };
 
-export default function ShopPage() {
+export default async function ShopPage() {
   return (
     <Suspense fallback={<div className="page"><p className="muted">در حال بارگذاری…</p></div>}>
-      <ShopClient products={allProducts()} />
+      <ShopClient products={await listPublishedProducts()} />
     </Suspense>
   );
 }

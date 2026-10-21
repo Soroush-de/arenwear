@@ -16,6 +16,7 @@ import {
   Sun,
 } from "lucide-react";
 
+import Image from "next/image";
 import Logo from "./Logo";
 import ThemeToggle, { useTheme } from "./ThemeToggle";
 import GarmentArt from "./GarmentArt";
@@ -142,12 +143,16 @@ function Search({ onClose }) {
           {res.map((p) => (
             <li key={p.id}>
               <Link href={`/product/${p.slug}`} onClick={onClose}>
-                <span className="s-art">
-                  <GarmentArt
-                    type={p.category}
-                    color={COLORS[p.colors[0]]?.hex}
-                    label={p.name}
-                  />
+                <span className={`s-art${p.images?.[0] ? " has-photo" : ""}`}>
+                  {p.images?.[0] ? (
+                    <Image src={p.images[0]} alt="" fill sizes="64px" className="photo" />
+                  ) : (
+                    <GarmentArt
+                      type={p.category}
+                      color={COLORS[p.colors[0]]?.hex}
+                      label={p.name}
+                    />
+                  )}
                 </span>
 
                 <span className="s-txt">

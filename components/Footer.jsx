@@ -24,6 +24,16 @@ export default function Footer() {
           <Link href="/stores">شعبه‌ها</Link>
           <Link href="/cart">سبد خرید</Link>
         </nav>
+        <nav aria-label="راهنما">
+          <h4>راهنما</h4>
+          <Link href="/faq">سؤالات متداول</Link>
+          <Link href="/shipping">ارسال و پرداخت</Link>
+          <Link href="/returns">تعویض و بازگشت</Link>
+          <Link href="/terms">قوانین و مقررات</Link>
+          <Link href="/privacy">حریم خصوصی</Link>
+          <Link href="/about">درباره‌ی ما</Link>
+          <Link href="/contact">تماس با ما</Link>
+        </nav>
         <div>
           <h4>تماس</h4>
           <a href={`tel:${site.phone.tel}`} dir="ltr" className="foot-phone">{site.phone.display}</a>

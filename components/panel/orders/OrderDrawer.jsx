@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Drawer, useOverlayState } from "@heroui/react";
 import { MapPin, Phone, StickyNote, Ticket } from "lucide-react";
 import GarmentArt from "@/components/GarmentArt";
@@ -10,6 +10,21 @@ import OrderStatusEditor from "./OrderStatusEditor";
 import ShippingBadge from "./ShippingBadge";
 import StatusPill from "./StatusPill";
 import { fa, money, toman } from "@/lib/format";
+
+const MOBILE_QUERY = "(max-width: 640px)";
+
+/** روی موبایل دراور از پایین باز می‌شود (در دسترس انگشت شست)؛ روی دسکتاپ سایدبار می‌ماند. */
+function useIsMobile() {
+  return useSyncExternalStore(
+    (notify) => {
+      const media = window.matchMedia(MOBILE_QUERY);
+      media.addEventListener("change", notify);
+      return () => media.removeEventListener("change", notify);
+    },
+    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => false,
+  );
+}
 
 function Section({ title, children }) {
   return (
@@ -33,7 +48,7 @@ function CustomerSection({ customer }) {
       <ul className="pn-detail-list">
         <li>
           <Phone size={16} aria-hidden="true" />
-          <a href={`tel:${customer.mobile}`} dir="ltr">
+          <a href={`tel:${customer.mobile}`} dir="ltr" className="pn-tel">
             {fa(customer.mobile)}
           </a>
           <CopyButton text={customer.mobile} label="کپی شماره‌ی موبایل" />
@@ -114,6 +129,15 @@ function TotalsSection({ order }) {
           </dt>
           <dd>{shipping === 0 ? "رایگان" : toman(shipping)}</dd>
         </div>
+        {order.trackingCode && (
+          <div>
+            <dt>کد رهگیری</dt>
+            <dd className="pn-tracking">
+              <bdi dir="ltr">{order.trackingCode}</bdi>
+              <CopyButton text={order.trackingCode} label="کپی کد رهگیری" />
+            </dd>
+          </div>
+        )}
         <div className="pn-totals-final">
           <dt>مبلغ نهایی</dt>
           <dd>{toman(total)}</dd>
@@ -141,6 +165,7 @@ function TimelineSection({ history }) {
 }
 
 export default function OrderDrawer({ order, onClose }) {
+  const isMobile = useIsMobile();
   const state = useOverlayState({
     isOpen: Boolean(order),
     onOpenChange: (isOpen) => {
@@ -156,10 +181,11 @@ export default function OrderDrawer({ order, onClose }) {
   return (
     <Drawer state={state}>
       <Drawer.Backdrop variant="blur">
-        <Drawer.Content placement="right" className="pn-drawer">
+        <Drawer.Content placement={isMobile ? "bottom" : "right"} className={isMobile ? "pn-drawer pn-drawer--sheet" : "pn-drawer"}>
           <Drawer.Dialog className="pn-drawer-dialog" aria-label={shownOrder ? `جزئیات سفارش ${shownOrder.code}` : "جزئیات سفارش"}>
             {shownOrder && (
               <>
+                {isMobile && <span className="pn-sheet-handle" aria-hidden="true" />}
                 <Drawer.Header className="pn-drawer-header">
                   <div>
                     <p className="pn-drawer-kicker">سفارش</p>
@@ -181,7 +207,7 @@ export default function OrderDrawer({ order, onClose }) {
                 </Drawer.Body>
 
                 <Drawer.Footer className="pn-drawer-footer">
-                  <OrderStatusEditor orderId={shownOrder.id} currentStatus={shownOrder.status} />
+                  <OrderStatusEditor orderId={shownOrder.id} currentStatus={shownOrder.status} trackingCode={shownOrder.trackingCode} />
                 </Drawer.Footer>
               </>
             )}

@@ -1,3 +1,9 @@
 import AccountView from "@/components/AccountView";
-export const metadata = { title: "حساب من" };
-export default function AccountPage() { return <AccountView />; }
+import { listPublishedProducts } from "@/lib/product-store";
+
+export const metadata = { title: "حساب من", robots: { index: false, follow: false } };
+
+export default async function AccountPage() {
+  return <AccountView products={await listPublishedProducts()} />;
+}
+

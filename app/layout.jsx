@@ -43,7 +43,7 @@ export default async function RootLayout({ children }) {
       lang="fa"
       dir="rtl"
       className={vazir.variable}
-      data-theme="dark"
+      data-theme={season === "daughter" ? "light" : "dark"}
       data-season={season}
       suppressHydrationWarning
     >
@@ -51,7 +51,7 @@ export default async function RootLayout({ children }) {
         {/* تم ذخیره‌شده را قبل از اولین رنگ‌آمیزی اعمال می‌کند تا چشمک نزند. پیش‌فرض: تیره */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(${season === "halloween"})sessionStorage.getItem("aren-hw")?document.documentElement.dataset.hwSeen="1":sessionStorage.setItem("aren-hw","1")}catch(e){}try{var t=localStorage.getItem("aren-theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="light"?"#f7f5f0":"#0b0b0c"}}catch(e){}`,
+            __html: `try{if(${season === "halloween" || season === "daughter"}){var k="aren-intro-${season}";sessionStorage.getItem(k)?document.documentElement.dataset.hwSeen="1":sessionStorage.setItem(k,"1")}}catch(e){}try{var t=localStorage.getItem("aren-theme");if(${season !== "daughter"}&&(t==="light"||t==="dark")){document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="light"?"#f7f5f0":"#0b0b0c"}}catch(e){}`
           }}
         />
       </head>

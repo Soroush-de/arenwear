@@ -14,10 +14,12 @@ import JsonLd from "@/components/JsonLd";
 import { organizationJsonLd } from "@/lib/seo";
 import { getSeason } from "@/lib/site-season";
 
-const HERO_BADGE = { halloween: "ویژه‌ی هالووین", blackfriday: "بلک فرایدی" };
+const HERO_BADGE = { halloween: "ویژه‌ی هالووین", blackfriday: "بلک فرایدی", daughter: "ویژه‌ی روز دختر" };
 const HERO_LINE = {
   halloween: "این هالووین از هیچ‌چیز نترس؛ جز تمام شدن سایزت.",
+  daughter: "روز دختر مبارک! یه هدیه‌ی خوشگل برای دخترِ قصه، یا برای خودت.",
 };
+const SALE_LABEL = { daughter: "هدیه‌های روز دختر" };
 
 export const metadata = { alternates: { canonical: "/" } };
 
@@ -61,7 +63,7 @@ export default async function Home() {
               شروع خرید
             </Link>
             <Link href="/shop?sale=1" className="btn ghost">
-              حراج پاییزه
+              {SALE_LABEL[season] ?? "حراج پاییزه"}
             </Link>
           </div>
         </div>
@@ -86,7 +88,15 @@ export default async function Home() {
         <div>
           {Array.from({ length: 10 }, (_, i) => (
             <span key={i}>
-              MOVE &amp; OUTRUN <i>/</i>{" "}
+              {season === "daughter" ? (
+                <>
+                  HAPPY DAUGHTER&rsquo;S DAY <i>&hearts;</i>{" "}
+                </>
+              ) : (
+                <>
+                  MOVE &amp; OUTRUN <i>/</i>{" "}
+                </>
+              )}
             </span>
           ))}
         </div>

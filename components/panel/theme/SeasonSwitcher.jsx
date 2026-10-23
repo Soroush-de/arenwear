@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { BadgePercent, Check, Ghost, Store, TriangleAlert } from "lucide-react";
+import { BadgePercent, Check, Flower2, Ghost, Store, TriangleAlert } from "lucide-react";
 import { useDialog } from "@/components/useDialog";
 import { setSeasonAction } from "@/app/(panel)/panel/(secured)/theme/actions";
 
@@ -24,6 +24,19 @@ const OPTIONS = [
       "هر مشتری در اولین ورود، یک انیمیشن کوتاه ورود خفاش‌ها می‌بیند.",
       "پس‌زمینه‌ی عکس محصول‌ها حال‌وهوای هالووین می‌گیرد؛ خود محصول واضح می‌ماند.",
       "حالت روشن سایت در این مدت غیرفعال است.",
+    ],
+  },
+  {
+    id: "daughter",
+    label: "مناسب روز دختر",
+    Icon: Flower2,
+    text: "صورتی و یاسی روشن، دیزی‌ها، قلب‌های آویزان و پروانه.",
+    changes: [
+      "رنگ‌های سایت صورتی پودری، یاسی و هلویی می‌شوند و گوشه‌ها گردتر.",
+      "از هدر قلب و گل آویزان، و روی هیرو دیزی، قلب، برق و پروانه‌ی متحرک اضافه می‌شود.",
+      "هر مشتری در اولین ورود، یک انیمیشن کوتاه ورود گل و قلب می‌بیند.",
+      "نوار متحرک زیر هیرو «HAPPY DAUGHTER’S DAY» می‌شود و پس‌زمینه‌ی عکس محصول‌ها دیزی می‌گیرد.",
+      "حالت تیره‌ی سایت در این مدت غیرفعال است.",
     ],
   },
   {

@@ -3034,7 +3034,7 @@ fieldset[data-invalid="true"] {
    ============================================================ */
 .pn-theme-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
 }
 .pn-theme-card {
@@ -3072,6 +3072,10 @@ fieldset[data-invalid="true"] {
 }
 .pn-theme-card[data-season="halloween"] .pn-theme-icon {
   background: linear-gradient(135deg, #4b2a80, #ff7a1a);
+  color: #fff;
+}
+.pn-theme-card[data-season="daughter"] .pn-theme-icon {
+  background: linear-gradient(135deg, #ff8fb8, #c79bf0);
   color: #fff;
 }
 .pn-theme-card[data-season="blackfriday"] .pn-theme-icon {

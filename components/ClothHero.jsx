@@ -26,7 +26,9 @@ export default function ClothHero() {
     const el = ref.current;
     if (!el) return;
     // هالووین: پارچه‌ی سه‌بعدی نمی‌آید؛ فقط گرادیان بنفش، ماه و تزئین‌های متحرک (SeasonDecor) دیده می‌شوند.
-    if (document.documentElement.dataset.season === "halloween") return;
+    // روز دختر هم همین‌طور: گرادیان صورتی و گل‌های متحرک.
+    const season = document.documentElement.dataset.season;
+    if (season === "halloween" || season === "daughter") return;
     const hasGL = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
     if (!hasGL || isConstrainedDevice()) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

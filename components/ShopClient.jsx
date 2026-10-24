@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import ProductCard from "./ProductCard";
 import SiteSelect from "./SiteSelect";
@@ -29,9 +30,18 @@ const fromParams = (sp, max) => ({
 
 const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
-function Filters({ f, set, maxPrice, reset }) {
+function Filters({ f, set, maxPrice, reset, bundleCount }) {
   return (
     <div className="filters">
+      {bundleCount > 0 && (
+        <Link href="/bundles" className="filter-bundles">
+          <span>
+            <b>ست‌ها</b>
+            <small>{fa(bundleCount)} ست آماده با تخفیف</small>
+          </span>
+          <span aria-hidden="true">←</span>
+        </Link>
+      )}
       <details open>
         <summary>جنسیت</summary>
         <div className="seg" role="group" aria-label="جنسیت">
@@ -85,7 +95,7 @@ function Filters({ f, set, maxPrice, reset }) {
   );
 }
 
-export default function ShopClient({ products }) {
+export default function ShopClient({ products, bundleCount = 0 }) {
   const sp = useSearchParams();
   const maxPrice = useMemo(() => Math.ceil(Math.max(...products.map((p) => p.price)) / 50000) * 50000, [products]);
   const spKey = sp.toString();
@@ -147,7 +157,7 @@ export default function ShopClient({ products }) {
 
       <div className="shop-layout">
         <aside className="side" aria-label="فیلترها">
-          <Filters f={f} set={set} maxPrice={maxPrice} reset={reset} />
+          <Filters f={f} set={set} maxPrice={maxPrice} reset={reset} bundleCount={bundleCount} />
         </aside>
 
         <section aria-label="محصولات">
@@ -169,7 +179,7 @@ export default function ShopClient({ products }) {
           <h2>فیلترها</h2>
           <button type="button" className="icon-btn" onClick={() => setSheet(false)} aria-label="بستن">×</button>
         </div>
-        <div className="sheet-body"><Filters f={f} set={set} maxPrice={maxPrice} reset={reset} /></div>
+        <div className="sheet-body"><Filters f={f} set={set} maxPrice={maxPrice} reset={reset} bundleCount={bundleCount} /></div>
         <div className="sheet-foot"><button type="button" className="btn block" onClick={() => setSheet(false)}>نمایش {fa(list.length)} محصول</button></div>
       </div>
     </div>

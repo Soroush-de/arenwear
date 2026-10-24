@@ -88,7 +88,7 @@ function ItemsSection({ lines }) {
             <span className="pn-line-text">
               <strong>{line.productName}</strong>
               <small>
-                سایز {fa(line.size)} · {line.colorName}
+                سایز {fa(line.size)} · {line.colorName}{line.isBundle ? " · قیمت ست" : ""}
               </small>
               <small>
                 {fa(line.quantity)} × {money(line.unitPrice)}

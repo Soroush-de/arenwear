@@ -30,6 +30,7 @@ const NAV = [
   { href: "/shop?gender=women", label: "زنانه" },
   { href: "/shop?category=shoes", label: "کفش" },
   { href: "/shop?category=bag", label: "اکسسوری" },
+  { href: "/bundles", label: "ست‌ها" },
   { href: "/shop?sale=1", label: "حراج", hot: true },
   { href: "/stores", label: "شعبه‌ها" },
 ];

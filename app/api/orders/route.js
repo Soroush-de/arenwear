@@ -2,6 +2,8 @@ import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { findPublishedProduct } from "@/lib/product-store";
 import { calcTotals, COUPONS } from "@/lib/pricing";
+import { listBundleViews } from "@/lib/bundle-store";
+import { applyBundlePricing } from "@/lib/bundles";
 import { getOrderRepository } from "@/lib/order-store";
 
 const MAX_LINES = 30;
@@ -48,6 +50,8 @@ async function toVerifiedLine(requestedItem) {
     colorKey: requestedItem.colorKey,
     price: product.price,
     qty: Math.max(1, Math.min(MAX_QUANTITY_PER_LINE, Number(requestedItem.qty) || 1)),
+    // فقط شناسه‌ی ست از مرورگر می‌آید؛ تخفیفش را applyBundlePricing بعد از بررسی کامل‌بودن ست اعمال می‌کند.
+    bundle: typeof requestedItem.bundle === "string" ? requestedItem.bundle.slice(0, 60) : undefined,
   };
 }
 
@@ -71,7 +75,9 @@ export async function POST(request) {
   if (!isRecipientComplete(customer)) return failure("اطلاعات گیرنده کامل نیست", 422);
 
   const requestedItems = (Array.isArray(body.items) ? body.items : []).slice(0, MAX_LINES);
-  const lines = (await Promise.all(requestedItems.map(toVerifiedLine))).filter(Boolean);
+  const verifiedLines = (await Promise.all(requestedItems.map(toVerifiedLine))).filter(Boolean);
+  const bundleBySlug = new Map((await listBundleViews()).map((view) => [view.slug, view]));
+  const lines = applyBundlePricing(verifiedLines, bundleBySlug);
   if (lines.length === 0) return failure("سبد خرید خالی است", 422);
 
   const shippingMethod = body.shipping === "express" ? "express" : "standard";

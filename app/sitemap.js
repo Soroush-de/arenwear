@@ -10,6 +10,7 @@ export default async function sitemap() {
   return [
     { url: absoluteUrl("/") },
     { url: absoluteUrl("/shop") },
+    { url: absoluteUrl("/bundles") },
     { url: absoluteUrl("/stores") },
     // صفحه‌ی دارای جای خالی [ ] وارد sitemap نمی‌شود.
     ...LEGAL_SLUGS.filter((slug) => isPageReady(LEGAL_PAGES[slug])).map((slug) => ({ url: absoluteUrl(`/${slug}`) })),

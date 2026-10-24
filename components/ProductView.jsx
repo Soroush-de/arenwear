@@ -13,6 +13,7 @@ import { COLORS, percentOff } from "@/lib/products";
 import { fa, money, toman } from "@/lib/format";
 import LogoShape from "./LogoShape";
 import Reviews from "./Reviews";
+import BundleOffer from "./BundleOffer";
 
 const GUIDE = [
   ["S", "۸۸–۹۴", "۷۴–۷۸", "۱۶۰–۱۷۰"],
@@ -23,7 +24,7 @@ const GUIDE = [
   ["XXXL", "۱۲۴–۱۳۲", "۱۰۸–۱۱۶", "۱۹۲–۲۰۰"],
 ];
 
-export default function ProductView({ product, related, catLabel }) {
+export default function ProductView({ product, related, catLabel, bundles = [] }) {
   const { add, closeCart, wish, toggleWish, notify } = useCart();
   const router = useRouter();
   const [ci, setCi] = useState(0);
@@ -157,6 +158,8 @@ export default function ProductView({ product, related, catLabel }) {
             </button>
           </div>
           <button type="button" className="btn ghost block" onClick={() => submit(true)}>خرید سریع و تسویه‌حساب</button>
+
+          <BundleOffer bundles={bundles} currentSlug={product.slug} />
 
           <div className="dials">
             <Dial label="کشسانی" value={product.stats[0]} />

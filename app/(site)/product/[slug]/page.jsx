@@ -5,6 +5,8 @@ import { productJsonLd } from "@/lib/seo";
 import { productPhotos } from "@/lib/product-images";
 import { relatedTo, categoryLabel } from "@/lib/products";
 import { findPublishedProduct, listPublishedProducts } from "@/lib/product-store";
+import { listBundleViews } from "@/lib/bundle-store";
+import { bundlesContaining } from "@/lib/bundles";
 
 export async function generateStaticParams() {
   return (await listPublishedProducts()).map((p) => ({ slug: p.slug }));
@@ -37,10 +39,11 @@ export default async function ProductPage({ params }) {
   const product = await findPublishedProduct(slug);
   if (!product) notFound();
   const jsonLd = productJsonLd(product);
+  const bundles = bundlesContaining(await listBundleViews(), product.slug);
   return (
     <>
       {jsonLd && <JsonLd data={jsonLd} />}
-      <ProductView product={product} related={relatedTo(product, 4, await listPublishedProducts())} catLabel={categoryLabel(product.category)} />
+      <ProductView product={product} related={relatedTo(product, 4, await listPublishedProducts())} catLabel={categoryLabel(product.category)} bundles={bundles} />
     </>
   );
 }

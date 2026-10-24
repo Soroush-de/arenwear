@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, ClipboardList, Palette, Shirt, Users } from "lucide-react";
+import { BarChart3, ClipboardList, Layers, Palette, Shirt, Users } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/panel", label: "سفارش‌ها", Icon: ClipboardList, match: (path) => path === "/panel" },
   { href: "/panel/analytics", label: "تحلیل فروش", Icon: BarChart3, match: (path) => path.startsWith("/panel/analytics") },
   { href: "/panel/customers", label: "مشتری‌ها", Icon: Users, match: (path) => path.startsWith("/panel/customers") },
   { href: "/panel/products", label: "محصول‌ها", Icon: Shirt, match: (path) => path.startsWith("/panel/products") },
+  { href: "/panel/bundles", label: "ست‌ها", Icon: Layers, match: (path) => path.startsWith("/panel/bundles") },
   { href: "/panel/theme", label: "تم سایت", Icon: Palette, match: (path) => path.startsWith("/panel/theme") },
 ];
 

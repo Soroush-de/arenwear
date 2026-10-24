@@ -74,6 +74,11 @@ export function CartLine({ item, compact = false }) {
         <p className="line-meta">
           {item.colorName} · سایز {fa(item.size)}
         </p>
+        {item.bundle && (
+          <Link href={`/bundles#${item.bundle}`} className="line-bundle">
+            ست «{item.bundleName}»
+          </Link>
+        )}
         <div className="line-row">
           <div className="qty" role="group" aria-label="تعداد">
             <button
@@ -94,7 +99,10 @@ export function CartLine({ item, compact = false }) {
               +
             </button>
           </div>
-          <b className="line-price">{toman(item.price * item.qty)}</b>
+          <b className="line-price">
+            {item.listPrice > item.price && <s className="line-old">{money(item.listPrice * item.qty)}</s>}
+            {toman(item.price * item.qty)}
+          </b>
         </div>
       </div>
       <button

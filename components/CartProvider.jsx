@@ -17,10 +17,25 @@ function reducer(s, a) {
       const items = i >= 0 ? s.items.map((x, k) => (k === i ? { ...x, qty: Math.min(9, x.qty + a.item.qty) } : x)) : [...s.items, a.item];
       return { ...s, items, open: true };
     }
-    case "qty":
-      return { ...s, items: s.items.map((x) => (x.key === a.key ? { ...x, qty: Math.max(1, Math.min(9, a.qty)) } : x)) };
-    case "remove":
-      return { ...s, items: s.items.filter((x) => x.key !== a.key) };
+    case "addBundle": {
+      // همه‌ی قلم‌های یک ست با هم اضافه می‌شوند؛ اگر همان ست (با همان سایز و رنگ) هست، تعدادش بالا می‌رود.
+      const items = a.items.reduce((list, item) => {
+        const i = list.findIndex((x) => x.key === item.key);
+        return i >= 0 ? list.map((x, k) => (k === i ? { ...x, qty: Math.min(9, x.qty + item.qty) } : x)) : [...list, item];
+      }, s.items);
+      return { ...s, items, open: true };
+    }
+    case "qty": {
+      // قلم‌های یک ست همیشه با هم بالا و پایین می‌روند، وگرنه ست ناقص می‌شود و تخفیفش معنا ندارد.
+      const target = s.items.find((x) => x.key === a.key);
+      const same = (x) => (target?.groupKey ? x.groupKey === target.groupKey : x.key === a.key);
+      return { ...s, items: s.items.map((x) => (same(x) ? { ...x, qty: Math.max(1, Math.min(9, a.qty)) } : x)) };
+    }
+    case "remove": {
+      const target = s.items.find((x) => x.key === a.key);
+      const same = (x) => (target?.groupKey ? x.groupKey === target.groupKey : x.key === a.key);
+      return { ...s, items: s.items.filter((x) => !same(x)) };
+    }
     case "clear":
       return { ...s, items: [], coupon: "" };
     case "coupon":
@@ -69,6 +84,34 @@ export function CartProvider({ children }) {
     });
   }, []);
 
+  // picks: [{ slug, size, color: { key, name, hex } }] به ترتیب قلم‌های ست. قیمت هر قلم همان قیمت داخل ست است؛ سرور دوباره تایید می‌کند.
+  const addBundle = useCallback((bundle, picks) => {
+    const signature = picks.map((pick) => `${pick.slug}.${pick.size}.${pick.color.key}`).join("|");
+    const groupKey = `b:${bundle.slug}:${signature}`;
+    const items = bundle.items.map((item, index) => {
+      const { size, color } = picks[index];
+      return {
+        key: `${groupKey}:${item.id}`,
+        groupKey,
+        bundle: bundle.slug,
+        bundleName: bundle.name,
+        id: item.id,
+        slug: item.slug,
+        name: item.name,
+        category: item.category,
+        colorKey: color.key,
+        colorName: color.name,
+        colorHex: color.hex,
+        size,
+        price: item.salePrice,
+        listPrice: item.price,
+        image: item.image,
+        qty: 1,
+      };
+    });
+    dispatch({ type: "addBundle", items });
+  }, []);
+
   const api = useMemo(() => {
     const totals = calcTotals(s.items, s.coupon);
     return {
@@ -76,6 +119,7 @@ export function CartProvider({ children }) {
       ...totals,
       count: s.items.reduce((n, i) => n + i.qty, 0),
       add,
+      addBundle,
       setQty: (key, qty) => dispatch({ type: "qty", key, qty }),
       remove: (key) => dispatch({ type: "remove", key }),
       clear: () => dispatch({ type: "clear" }),
@@ -85,7 +129,7 @@ export function CartProvider({ children }) {
       closeCart: () => dispatch({ type: "open", open: false }),
       notify: (text) => dispatch({ type: "toast", text }),
     };
-  }, [s, add]);
+  }, [s, add, addBundle]);
 
   return <CartCtx.Provider value={api}>{children}</CartCtx.Provider>;
 }

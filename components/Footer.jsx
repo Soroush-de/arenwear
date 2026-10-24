@@ -16,6 +16,7 @@ export default function Footer() {
           <Link href="/shop?gender=men">مردانه</Link>
           <Link href="/shop?gender=women">زنانه</Link>
           <Link href="/shop?category=shoes">کفش</Link>
+          <Link href="/bundles">ست‌ها</Link>
           <Link href="/shop?sale=1">حراج</Link>
         </nav>
         <nav aria-label="خدمات">

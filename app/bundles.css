@@ -3,7 +3,7 @@
    فاصله‌ها روی شبکه‌ی ۴/۸ پیکسل. بعد از globals.css و قبل از season.css وارد می‌شود تا تم‌ها بتوانند بازنویسی کنند. */
 @layer site {
   /* ---------- نشان و لینک روی کارت محصول ---------- */
-  .badge.bundle {
+  .badge.in-bundle {
     background: var(--panel);
     color: var(--ivory);
     box-shadow: inset 0 0 0 1.5px var(--line-strong);

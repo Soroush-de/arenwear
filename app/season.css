@@ -231,23 +231,6 @@
     25% { opacity: 1; }
     to { transform: scale(1.12); opacity: 1; }
   }
-  .hw-burst {
-    position: absolute;
-    left: 50%;
-    top: 42%;
-    width: clamp(40px, 7vw, 90px);
-    opacity: 0;
-    animation: hw-burst 2.2s cubic-bezier(0.3, 0.1, 0.3, 1) var(--delay) both;
-  }
-  .hw-burst .hw-bat {
-    fill: #05030a;
-    filter: drop-shadow(0 0 6px rgba(255, 150, 30, 0.35));
-  }
-  @keyframes hw-burst {
-    0% { transform: translate(-50%, -50%) scale(0.1); opacity: 0; }
-    12% { opacity: 1; }
-    100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(var(--s)); opacity: 1; }
-  }
   /* بعد از پرده، سایت از پایین بالا می‌آید */
   html[data-season="halloween"]:not([data-hw-seen]) #content {
     animation: hw-rise 1.1s var(--ease) 2.5s both;
@@ -424,60 +407,7 @@
     background: var(--dg-daisy) top 6px right 6px / 24% auto no-repeat, var(--art-light);
   }
 
-  /* ---------- روز دختر: قلب و گل آویزان از هدر ---------- */
-  .dg-hang {
-    position: fixed;
-    top: calc(var(--bar) - 2px);
-    inset-inline: 0;
-    height: 0;
-    z-index: 99;
-    pointer-events: none;
-  }
-  .dg-hung {
-    position: absolute;
-    top: 0;
-    left: var(--at);
-    width: var(--size);
-    display: grid;
-    justify-items: center;
-    transform-origin: 50% 0;
-    animation: dg-swing 4.4s ease-in-out var(--delay) infinite alternate;
-  }
-  .dg-hung::before {
-    content: "";
-    width: 1.5px;
-    height: var(--string);
-    background: linear-gradient(#f6b6d0, #d6336c);
-  }
-  .dg-hung svg {
-    width: 100%;
-    height: auto;
-    filter: drop-shadow(0 6px 10px rgba(214, 51, 108, 0.35));
-  }
-  @keyframes dg-swing {
-    from { transform: rotate(-6deg); }
-    to { transform: rotate(6deg); }
-  }
-  @supports (animation-timeline: scroll()) {
-    .dg-hang {
-      animation: dg-hang-fade linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 300px;
-    }
-    @keyframes dg-hang-fade {
-      to { opacity: 0; }
-    }
-  }
-  @media (max-width: 700px) {
-    .dg-hung:nth-child(n + 3) {
-      display: none;
-    }
-    .dg-float:nth-child(n + 6) {
-      display: none;
-    }
-  }
-
-  /* ---------- روز دختر: گل، قلب و پروانه روی هیرو ---------- */
+  /* ---------- روز دختر: تزئین آرام روی هیرو ---------- */
   .dg-sky {
     position: absolute;
     top: var(--bar);
@@ -487,137 +417,45 @@
     pointer-events: none;
     z-index: 3;
   }
-  .dg-float {
+  .dg-item {
     position: absolute;
     left: var(--x);
     top: var(--y);
     width: var(--size);
-    animation: dg-bob 6s ease-in-out var(--delay) infinite alternate;
+    opacity: 0.85;
+    animation: dg-bob 7s ease-in-out var(--delay) infinite alternate;
   }
-  .dg-float svg,
-  .dg-fly svg {
+  .dg-item svg {
     display: block;
     width: 100%;
     height: auto;
+    filter: drop-shadow(0 4px 8px rgba(214, 51, 108, 0.22));
   }
-  .dg-float[data-kind="0"] svg {
-    animation: dg-spin 22s linear infinite;
-    filter: drop-shadow(0 6px 8px rgba(214, 51, 108, 0.25));
+  .dg-item[data-shape="sparkle"] {
+    animation-name: dg-twinkle;
+    animation-duration: 2.8s;
   }
-  .dg-float[data-kind="1"] svg {
-    filter: drop-shadow(0 6px 8px rgba(214, 51, 108, 0.3));
-  }
-  .dg-float[data-kind="2"] svg {
-    animation: dg-twinkle 2.4s ease-in-out var(--delay) infinite alternate;
+  .dg-item[data-shape="sparkle"] svg {
     filter: drop-shadow(0 0 6px rgba(255, 143, 184, 0.9));
   }
   @keyframes dg-bob {
-    from { transform: translate(0, 0) rotate(-6deg); }
-    to { transform: translate(2vw, 3vh) rotate(8deg); }
-  }
-  @keyframes dg-spin {
-    to { transform: rotate(360deg); }
+    from { transform: translateY(0) rotate(-4deg); }
+    to { transform: translateY(10px) rotate(4deg); }
   }
   @keyframes dg-twinkle {
-    from { transform: scale(0.5); opacity: 0.4; }
-    to { transform: scale(1.1); opacity: 1; }
+    from { transform: scale(0.6); opacity: 0.35; }
+    to { transform: scale(1); opacity: 1; }
   }
-  .dg-fly {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: var(--size);
-    animation: dg-glide 9s ease-in-out var(--delay) infinite alternate;
-  }
-  @keyframes dg-glide {
-    from { transform: translate(0, 0) rotate(-8deg); }
-    to { transform: translate(12vw, -4vh) rotate(10deg); }
-  }
-  .dg-wing {
-    transform-box: view-box;
-    transform-origin: 32px 26px;
-    animation: dg-flap-r 0.55s ease-in-out infinite alternate;
-  }
-  .dg-wing-l {
-    animation-name: dg-flap-l;
-  }
-  @keyframes dg-flap-r {
-    from { transform: scaleX(1); }
-    to { transform: scaleX(0.35); }
-  }
-  @keyframes dg-flap-l {
-    from { transform: scaleX(1); }
-    to { transform: scaleX(0.35); }
-  }
-
-  /* ---------- روز دختر: انیمیشن ورود (یک‌بار در هر نشست) ---------- */
-  .dg-intro {
-    position: fixed;
-    inset: 0;
-    z-index: 400;
-    pointer-events: none;
-    overflow: hidden;
-    background: radial-gradient(60% 60% at 50% 42%, #fff7fa 0%, #ffc9de 75%, #f3b7e4 100%);
-    animation: dg-veil 3.5s ease forwards;
-  }
-  html[data-hw-seen] .dg-intro {
-    display: none;
-  }
-  @keyframes dg-veil {
-    0%, 64% { opacity: 1; visibility: visible; }
-    100% { opacity: 0; visibility: hidden; }
-  }
-  .dg-bloom {
-    position: absolute;
-    left: 50%;
-    top: 42%;
-    width: min(46vw, 280px);
-    translate: -50% -50%;
-    animation: dg-bloom 3.5s ease-out forwards;
-    filter: drop-shadow(0 12px 30px rgba(214, 51, 108, 0.35));
-  }
-  .dg-bloom svg {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  @keyframes dg-bloom {
-    from { transform: scale(0.2) rotate(-90deg); opacity: 0; }
-    30% { opacity: 1; }
-    to { transform: scale(1.12) rotate(20deg); opacity: 1; }
-  }
-  .dg-burst {
-    position: absolute;
-    left: 50%;
-    top: 42%;
-    width: clamp(36px, 6vw, 70px);
-    opacity: 0;
-    animation: dg-burst 2.2s cubic-bezier(0.3, 0.1, 0.3, 1) var(--delay) both;
-  }
-  .dg-burst svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    filter: drop-shadow(0 4px 6px rgba(214, 51, 108, 0.3));
-  }
-  @keyframes dg-burst {
-    0% { transform: translate(-50%, -50%) scale(0.1) rotate(0); opacity: 0; }
-    12% { opacity: 1; }
-    100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(var(--s)) rotate(200deg); opacity: 1; }
-  }
-  html[data-season="daughter"]:not([data-hw-seen]) #content {
-    animation: hw-rise 1.1s var(--ease) 2.5s both;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .dg-intro { display: none; }
-    html[data-season="daughter"] #content { animation: none; }
-    .dg-hung, .dg-float, .dg-float svg, .dg-fly, .dg-wing { animation: none; }
+  @media (max-width: 700px) {
+    .dg-item:nth-child(n + 5) {
+      display: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .hw-intro { display: none; }
     html[data-season="halloween"] #content { animation: none; }
     .hw-hung, .hw-fly, .hw-wing { animation: none; }
+    .dg-item { animation: none; }
   }
 }

@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, ExternalLink, Save, Search, TriangleAlert, X } from "lucide-react";
+import toast from "react-hot-toast";
+import { ArrowRight, Check, ExternalLink, Save, Search, X } from "lucide-react";
 import { Toggle, ProductThumb } from "@/components/panel/products/ProductBits";
 import { saveBundleAction } from "@/app/(panel)/panel/(secured)/bundles/actions";
 import { BUNDLE_LIMITS, bundleItemPrice } from "@/lib/bundles";
@@ -28,7 +29,6 @@ export default function BundleForm({ mode, initialDraft, products }) {
   const isEdit = mode === "edit";
   const [draft, setDraft] = useState(initialDraft);
   const [errors, setErrors] = useState({});
-  const [feedback, setFeedback] = useState(null);
   const [search, setSearch] = useState("");
   const [isSaving, startSaving] = useTransition();
 
@@ -51,24 +51,26 @@ export default function BundleForm({ mode, initialDraft, products }) {
 
   const toggleItem = (slug) => {
     if (draft.items.includes(slug)) return set({ items: draft.items.filter((entry) => entry !== slug) });
-    if (draft.items.length >= maxItems) return setErrors({ items: `حداکثر ${fa(maxItems)} محصول می‌شود انتخاب کرد.` });
+    if (draft.items.length >= maxItems) {
+      toast.error(`حداکثر ${fa(maxItems)} محصول می‌شود انتخاب کرد.`, { id: "bundle-max" });
+      return;
+    }
     setErrors({});
     set({ items: [...draft.items, slug] });
   };
 
   function save(event) {
     event.preventDefault();
-    setFeedback(null);
     startSaving(async () => {
       const result = await saveBundleAction(draft, mode);
       if (!result.ok) {
         setErrors(result.errors ?? {});
-        setFeedback({ isError: true, text: result.message });
+        toast.error(result.message, { id: "bundle-save" });
         return;
       }
       setErrors({});
-      if (isEdit) setFeedback({ isError: false, text: "تغییرها ذخیره شد و روی سایت اعمال شد." });
-      else router.replace(`/panel/bundles/${result.slug}`);
+      toast.success(isEdit ? "تغییرها ذخیره شد و روی سایت اعمال شد." : "ست ساخته شد.", { id: "bundle-save" });
+      if (!isEdit) router.replace(`/panel/bundles/${result.slug}`);
     });
   }
 
@@ -181,12 +183,6 @@ export default function BundleForm({ mode, initialDraft, products }) {
       </section>
 
       <div className="pn-form-actions">
-        {feedback && (
-          <p className="pn-feedback" data-error={feedback.isError ? "true" : undefined} role="status">
-            {feedback.isError ? <TriangleAlert size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
-            {feedback.text}
-          </p>
-        )}
         <div className="pn-form-buttons">
           {isEdit && draft.isPublished && (
             // لینک معمولی: پنل و سایت استایل جدا دارند و باید بارگذاری کامل شوند.

@@ -19,10 +19,11 @@ export async function saveProductAction(input, mode) {
 
   // آدرسی که تصویرش در انبار نیست (مثلاً با حافظه‌ی موقت ری‌استارت‌شده) صفحه‌ی محصول را خراب می‌کند.
   const imageRepository = getImageRepository();
-  const present = await Promise.all(parsed.data.images.map((url) => imageRepository.has(imageIdFromUrl(url))));
+  const urls = [...new Set([...parsed.data.images, ...Object.values(parsed.data.colorImages).flat()])];
+  const present = await Promise.all(urls.map((url) => imageRepository.has(imageIdFromUrl(url))));
   if (present.includes(false)) {
     const message = "یکی از تصویرها در انبار پیدا نشد؛ آن را حذف و دوباره بارگذاری کن.";
-    return { ok: false, message, errors: { images: message } };
+    return { ok: false, message, errors: { images: message, colorImages: message } };
   }
 
   const repository = await getProductRepository();

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import toast from "react-hot-toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, Database, Eye, EyeOff, PackageX, Plus, Search, SearchX, Shirt, X } from "lucide-react";
@@ -87,7 +88,6 @@ export default function ProductsWorkspace({ products, storageKind }) {
   const [sortId, setSortId] = useState(SORTS[0].id);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [error, setError] = useState("");
 
   const filtered = useMemo(() => {
     const query = normalizeSearchText(search);
@@ -106,10 +106,10 @@ export default function ProductsWorkspace({ products, storageKind }) {
   };
 
   function togglePublished(product, isPublished) {
-    setError("");
     startSaving(async () => {
       const result = await setProductPublishedAction(product.slug, isPublished);
-      if (!result.ok) setError(result.message);
+      if (result.ok) toast.success(isPublished ? "محصول در سایت نمایش داده می‌شود." : "محصول از سایت پنهان شد.", { id: "product-publish" });
+      else toast.error(result.message, { id: "product-publish" });
     });
   }
 
@@ -130,11 +130,6 @@ export default function ProductsWorkspace({ products, storageKind }) {
         <p className="pn-banner" role="status">
           <Database size={16} aria-hidden="true" />
           Redis وصل نیست؛ تغییر محصول‌ها فعلاً در حافظه‌ی موقت می‌ماند و با ری‌استارت به حالت اولیه برمی‌گردد.
-        </p>
-      )}
-      {error && (
-        <p className="pn-banner" role="alert">
-          {error}
         </p>
       )}
 

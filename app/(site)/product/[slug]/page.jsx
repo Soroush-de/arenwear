@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import ProductView from "@/components/ProductView";
 import JsonLd from "@/components/JsonLd";
 import { productJsonLd } from "@/lib/seo";
-import { productPhotos } from "@/lib/product-images";
+import { coverFor } from "@/lib/product-images";
 import { relatedTo, categoryLabel } from "@/lib/products";
 import { findPublishedProduct, listPublishedProducts } from "@/lib/product-store";
 import { listBundleViews } from "@/lib/bundle-store";
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await findPublishedProduct(slug);
   if (!p) return { title: "محصول پیدا نشد" };
-  const photo = productPhotos(p)[0];
+  const photo = coverFor(p, p.colors[0]);
   return {
     title: p.name,
     description: p.desc,

@@ -14,6 +14,7 @@ import { fa, money, toman } from "@/lib/format";
 import LogoShape from "./LogoShape";
 import Reviews from "./Reviews";
 import BundleOffer from "./BundleOffer";
+import { coverFor, galleryFor } from "@/lib/product-images";
 
 const GUIDE = [
   ["S", "۸۸–۹۴", "۷۴–۷۸", "۱۶۰–۱۷۰"],
@@ -34,6 +35,8 @@ export default function ProductView({ product, related, catLabel, bundles = [] }
   const [guide, setGuide] = useState(false);
   const guidePanel = useDialog({ open: guide, onClose: () => setGuide(false) });
   const [err, setErr] = useState(false);
+  // رنگ‌هایی که مشتری رویشان دست برده؛ عکس اصلی‌شان پیش‌بارگذاری می‌شود تا تعویض رنگ فوری باشد.
+  const [warm, setWarm] = useState([]);
 
   const key = product.colors[ci];
   const color = { key, ...COLORS[key] };
@@ -58,9 +61,14 @@ export default function ProductView({ product, related, catLabel, bundles = [] }
   ];
 
   // محصول با عکس: گالری عکس‌ها؛ بدون عکس: همان گرافیک SVG با سه نما.
-  const photos = product.images ?? [];
+  const photos = galleryFor(product, key);
   const photoIndex = Math.min(view, Math.max(photos.length - 1, 0));
   const stepPhoto = (delta) => setView((photoIndex + delta + photos.length) % photos.length);
+  const pickColor = (index) => {
+    setCi(index);
+    setView(0);
+  };
+  const warmColor = (colorKey) => setWarm((current) => (current.includes(colorKey) ? current : [...current, colorKey]));
 
   return (
     <div className="page pdp">
@@ -73,7 +81,7 @@ export default function ProductView({ product, related, catLabel, bundles = [] }
           {photos.length > 0 ? (
             <>
               <div className="stage has-photo">
-                <Image src={photos[photoIndex]} alt={`${product.name}، تصویر ${fa(photoIndex + 1)}`} fill sizes="(max-width: 959px) 100vw, 50vw" priority={photoIndex === 0} className="photo" />
+                <Image key={photos[photoIndex]} src={photos[photoIndex]} alt={`${product.name}، ${color.name}، تصویر ${fa(photoIndex + 1)}`} fill sizes="(max-width: 959px) 100vw, 50vw" priority={photoIndex === 0} className="photo" />
                 {photos.length > 1 && (
                   <>
                     {/* جهت فلش‌ها برای راست‌به‌چپ است: «قبلی» سمت شروع (راست) و «بعدی» سمت پایان (چپ). */}
@@ -126,8 +134,14 @@ export default function ProductView({ product, related, catLabel, bundles = [] }
             <legend>رنگ: <b>{color.name}</b></legend>
             <div className="swatches">
               {product.colors.map((k, i) => (
-                <button key={k} type="button" className={i === ci ? "on" : ""} style={{ "--c": COLORS[k].hex }} aria-label={COLORS[k].name} aria-pressed={i === ci} onClick={() => setCi(i)} />
+                <button key={k} type="button" className={i === ci ? "on" : ""} style={{ "--c": COLORS[k].hex }} aria-label={COLORS[k].name} aria-pressed={i === ci} onClick={() => pickColor(i)} onPointerEnter={() => warmColor(k)} onFocus={() => warmColor(k)} onTouchStart={() => warmColor(k)} />
               ))}
+            </div>
+            <div className="warm" aria-hidden="true">
+              {warm.map((colorKey) => {
+                const src = coverFor(product, colorKey);
+                return src ? <Image key={colorKey} src={src} alt="" fill sizes="(max-width: 959px) 100vw, 50vw" loading="eager" fetchPriority="low" /> : null;
+              })}
             </div>
           </fieldset>
 

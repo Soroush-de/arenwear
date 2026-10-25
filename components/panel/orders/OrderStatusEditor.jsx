@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { Button } from "@heroui/react";
-import { ArrowLeft, Check, TriangleAlert } from "lucide-react";
+import toast from "react-hot-toast";
+import { ArrowLeft } from "lucide-react";
 import FilterSelect from "./FilterSelect";
 import { ORDER_STATUSES, getNextStatus, getOrderStatus } from "@/lib/panel/order-status";
 import { changeOrderStatusAction } from "@/app/(panel)/panel/(secured)/actions";
@@ -12,13 +13,11 @@ const STATUS_OPTIONS = ORDER_STATUSES.map(({ id, label }) => ({ id, label }));
 export default function OrderStatusEditor({ orderId, currentStatus, trackingCode }) {
   const [selectedStatus, setSelectedStatus] = useState(currentStatus);
   const [code, setCode] = useState(trackingCode ?? "");
-  const [feedback, setFeedback] = useState(null);
   const [isSaving, startSaving] = useTransition();
 
   // وقتی سرور وضعیت تازه را برگرداند یا سفارش عوض شود، انتخاب با آن هماهنگ می‌شود.
   useEffect(() => setSelectedStatus(currentStatus), [orderId, currentStatus]);
   useEffect(() => setCode(trackingCode ?? ""), [orderId, trackingCode]);
-  useEffect(() => setFeedback(null), [orderId]);
 
   const nextStatus = getNextStatus(currentStatus);
   // کد رهگیری وقتی لازم است که سفارش می‌خواهد «ارسال‌شده» شود (یا همین حالا ارسال‌شده است و کد را اصلاح می‌کنیم).
@@ -28,7 +27,8 @@ export default function OrderStatusEditor({ orderId, currentStatus, trackingCode
   function saveStatus(statusId) {
     startSaving(async () => {
       const result = await changeOrderStatusAction(orderId, statusId, code);
-      setFeedback(result.ok ? { isError: false, text: "وضعیت سفارش به‌روز شد و مشتری آن را می‌بیند." } : { isError: true, text: result.message });
+      if (result.ok) toast.success("وضعیت سفارش به‌روز شد و مشتری آن را می‌بیند.", { id: "order-status" });
+      else toast.error(result.message, { id: "order-status" });
     });
   }
 
@@ -72,12 +72,6 @@ export default function OrderStatusEditor({ orderId, currentStatus, trackingCode
         </Button>
       </div>
 
-      {feedback && (
-        <p className="pn-feedback" data-error={feedback.isError ? "true" : undefined} role="status">
-          {feedback.isError ? <TriangleAlert size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
-          {feedback.text}
-        </p>
-      )}
     </div>
   );
 }

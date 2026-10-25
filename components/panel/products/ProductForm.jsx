@@ -4,13 +4,15 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { TextArea } from "@heroui/react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, ExternalLink, Save, TriangleAlert } from "lucide-react";
+import toast from "react-hot-toast";
+import { ArrowRight, ExternalLink, Save } from "lucide-react";
 import FilterSelect from "@/components/panel/orders/FilterSelect";
 import { Toggle } from "./ProductBits";
 import ProductImages from "./ProductImages";
 import { saveProductAction } from "@/app/(panel)/panel/(secured)/products/actions";
 import { ACTIVITIES, CATEGORIES, COLORS, GENDER_OPTIONS, STAT_FIELDS, TAG_OPTIONS, sizePool } from "@/lib/panel/product-options";
 import { sizesFor } from "@/lib/products";
+import { MAX_COLOR_IMAGES } from "@/lib/product-images";
 import { fa, money, toEn } from "@/lib/format";
 
 const toggleItem = (list, item) => (list.includes(item) ? list.filter((entry) => entry !== item) : [...list, item]);
@@ -84,7 +86,6 @@ export default function ProductForm({ mode, initialDraft }) {
   const router = useRouter();
   const [draft, setDraft] = useState(initialDraft);
   const [errors, setErrors] = useState({});
-  const [feedback, setFeedback] = useState(null);
   const [isSaving, startSaving] = useTransition();
   const isEdit = mode === "edit";
 
@@ -105,17 +106,16 @@ export default function ProductForm({ mode, initialDraft }) {
 
   function save(event) {
     event.preventDefault();
-    setFeedback(null);
     startSaving(async () => {
       const result = await saveProductAction(draft, mode);
       if (!result.ok) {
         setErrors(result.errors ?? {});
-        setFeedback({ isError: true, text: result.message });
+        toast.error(result.message, { id: "product-save" });
         return;
       }
       setErrors({});
-      if (isEdit) setFeedback({ isError: false, text: "تغییرها ذخیره شد و روی سایت اعمال شد." });
-      else router.replace(`/panel/products/${result.slug}`);
+      toast.success(isEdit ? "تغییرها ذخیره شد و روی سایت اعمال شد." : "محصول ساخته شد.", { id: "product-save" });
+      if (!isEdit) router.replace(`/panel/products/${result.slug}`);
     });
   }
 
@@ -158,7 +158,30 @@ export default function ProductForm({ mode, initialDraft }) {
 
       <section className="pn-card pn-form-card">
         <h2>تصاویر</h2>
-        <ProductImages images={draft.images} onChange={(update) => setDraft((current) => ({ ...current, images: update(current.images) }))} error={errors.images} productName={draft.name} />
+        <ProductImages
+          title="تصاویر مشترک (همه‌ی رنگ‌ها)"
+          hint="برای محصولی که رنگ‌بندی ندارد، یا عکس‌هایی که به رنگ ربطی ندارند (جزئیات پارچه، جدول سایز). بعد از عکس‌های هر رنگ نشان داده می‌شوند."
+          images={draft.images}
+          onChange={(update) => setDraft((current) => ({ ...current, images: update(current.images) }))}
+          error={errors.images}
+          productName={draft.name}
+        />
+        {errors.colorImages && <small className="pn-field-error" role="alert">{errors.colorImages}</small>}
+        {draft.colors.map((colorKey) => {
+          const list = draft.colorImages[colorKey] ?? [];
+          const hasAnyPhoto = draft.images.length > 0 || Object.values(draft.colorImages).some((photos) => photos.length > 0);
+          return (
+            <ProductImages
+              key={colorKey}
+              title={`تصاویر رنگ ${COLORS[colorKey].name}`}
+              hint={list.length === 0 && hasAnyPhoto ? "این رنگ عکس ندارد؛ مشتری برای آن فقط عکس‌های مشترک یا گرافیک ساده می‌بیند." : "تصویر اول، عکس اصلی همین رنگ روی کارت و صفحه‌ی محصول است."}
+              max={MAX_COLOR_IMAGES}
+              images={list}
+              onChange={(update) => setDraft((current) => ({ ...current, colorImages: { ...current.colorImages, [colorKey]: update(current.colorImages[colorKey] ?? []) } }))}
+              productName={`${draft.name}، ${COLORS[colorKey].name}`}
+            />
+          );
+        })}
       </section>
 
       <section className="pn-card pn-form-card">
@@ -207,12 +230,6 @@ export default function ProductForm({ mode, initialDraft }) {
       </section>
 
       <div className="pn-form-actions">
-        {feedback && (
-          <p className="pn-feedback" data-error={feedback.isError ? "true" : undefined} role="status">
-            {feedback.isError ? <TriangleAlert size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
-            {feedback.text}
-          </p>
-        )}
         <div className="pn-form-buttons">
           {isEdit && draft.isPublished && (
             // لینک معمولی: پنل و سایت استایل جدا دارند و باید بارگذاری کامل شوند.

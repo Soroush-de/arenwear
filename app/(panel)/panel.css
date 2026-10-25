@@ -3310,3 +3310,20 @@ fieldset[data-invalid="true"] {
     grid-row: 2;
   }
 }
+
+/* ستاره‌ی تصویر اصلی زرد و پر می‌شود (دکمه چون غیرفعال است کم‌رنگ نشود) */
+.pn-image-actions button[data-main="true"],
+.pn-image-actions button[data-main="true"]:disabled {
+  color: #f5b301;
+  opacity: 1;
+  cursor: default;
+}
+.pn-image-actions button[data-main="true"] svg {
+  filter: drop-shadow(0 0 4px rgba(245, 179, 1, 0.55));
+}
+/* لینک داخل toast */
+[role="status"] a[href="/"] {
+  color: var(--pn-accent);
+  font-weight: 700;
+  text-decoration: underline;
+}

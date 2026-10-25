@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import toast from "react-hot-toast";
 import { BadgePercent, Check, Flower2, Ghost, Store, TriangleAlert } from "lucide-react";
 import { useDialog } from "@/components/useDialog";
 import { setSeasonAction } from "@/app/(panel)/panel/(secured)/theme/actions";
@@ -53,7 +54,6 @@ const byId = (id) => OPTIONS.find((option) => option.id === id);
 export default function SeasonSwitcher({ current }) {
   const [active, setActive] = useState(current);
   const [target, setTarget] = useState(null); // گزینه‌ای که منتظر تایید است
-  const [feedback, setFeedback] = useState(null);
   const [isSaving, startSaving] = useTransition();
   const cancelRef = useRef(null);
 
@@ -66,9 +66,17 @@ export default function SeasonSwitcher({ current }) {
       const result = await setSeasonAction(next);
       if (result.ok) {
         setActive(next);
-        setFeedback({ isError: false, text: `تم «${byId(next).label}» روی سایت اعمال شد. مشتری‌ها همین الان آن را می‌بینند.` });
+        toast.success(
+          <span>
+            تم «{byId(next).label}» روی سایت اعمال شد. مشتری‌ها همین الان آن را می‌بینند.{" "}
+            <a href="/" target="_blank" rel="noopener">
+              دیدن سایت
+            </a>
+          </span>,
+          { id: "season-switch", duration: 5000 },
+        );
       } else {
-        setFeedback({ isError: true, text: result.message });
+        toast.error(result.message, { id: "season-switch" });
       }
       setTarget(null);
     });
@@ -120,21 +128,6 @@ export default function SeasonSwitcher({ current }) {
           );
         })}
       </div>
-
-      {feedback && (
-        <p className="pn-feedback" data-error={feedback.isError ? "true" : undefined} role="status">
-          {feedback.isError ? <TriangleAlert size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
-          {feedback.text}
-          {!feedback.isError && (
-            <>
-              {" "}
-              <a href="/" target="_blank" rel="noopener">
-                دیدن سایت
-              </a>
-            </>
-          )}
-        </p>
-      )}
 
       {target && (
         <div className="pn-modal-scrim" onMouseDown={(event) => event.target === event.currentTarget && close()}>

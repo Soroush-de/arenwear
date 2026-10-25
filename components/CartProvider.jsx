@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from "react";
+import { coverFor } from "@/lib/product-images";
 import { calcTotals } from "@/lib/pricing";
 
 const CartCtx = createContext(null);
@@ -80,7 +81,7 @@ export function CartProvider({ children }) {
   const add = useCallback((product, { size, color, qty = 1 }) => {
     dispatch({
       type: "add",
-      item: { key: `${product.id}-${size}-${color.key}`, id: product.id, slug: product.slug, name: product.name, category: product.category, colorKey: color.key, colorName: color.name, colorHex: color.hex, size, price: product.price, image: product.images?.[0] ?? null, qty },
+      item: { key: `${product.id}-${size}-${color.key}`, id: product.id, slug: product.slug, name: product.name, category: product.category, colorKey: color.key, colorName: color.name, colorHex: color.hex, size, price: product.price, image: coverFor(product, color.key), qty },
     });
   }, []);
 
@@ -105,7 +106,7 @@ export function CartProvider({ children }) {
         size,
         price: item.salePrice,
         listPrice: item.price,
-        image: item.image,
+        image: item.covers?.[color.key] ?? item.image,
         qty: 1,
       };
     });

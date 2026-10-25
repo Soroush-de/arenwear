@@ -1,5 +1,6 @@
 import "../globals.css";
 import "../bundles.css";
+import "../photos.css";
 import "../season.css";
 import SiteShell from "@/components/SiteShell";
 import SeasonDecor from "@/components/SeasonDecor";

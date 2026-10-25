@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { coverFor } from "@/lib/product-images";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Button, Drawer, useOverlayState } from "@heroui/react";
@@ -144,9 +145,9 @@ function Search({ onClose }) {
           {res.map((p) => (
             <li key={p.id}>
               <Link href={`/product/${p.slug}`} onClick={onClose}>
-                <span className={`s-art${p.images?.[0] ? " has-photo" : ""}`}>
-                  {p.images?.[0] ? (
-                    <Image src={p.images[0]} alt="" fill sizes="64px" className="photo" />
+                <span className={`s-art${coverFor(p, p.colors[0]) ? " has-photo" : ""}`}>
+                  {coverFor(p, p.colors[0]) ? (
+                    <Image src={coverFor(p, p.colors[0])} alt="" fill sizes="64px" className="photo" />
                   ) : (
                     <GarmentArt
                       type={p.category}

@@ -4,11 +4,12 @@
 import Image from "next/image";
 import GarmentArt from "@/components/GarmentArt";
 import { COLORS } from "@/lib/products";
+import { allPhotos, coverFor } from "@/lib/product-images";
 import { fa } from "@/lib/format";
 
 /** تصویر کوچک محصول: عکس اصلی اگر باشد، وگرنه گرافیک SVG. */
 export function ProductThumb({ product }) {
-  const photo = product.images?.[0];
+  const photo = coverFor(product, product.colors?.[0]) ?? allPhotos(product)[0];
   if (photo) {
     return (
       <span className="pn-thumb pn-has-photo" aria-hidden="true">

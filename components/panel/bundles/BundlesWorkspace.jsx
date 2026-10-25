@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
+import toast from "react-hot-toast";
 import { ChevronLeft, Database, Layers, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { ProductThumb, Toggle } from "@/components/panel/products/ProductBits";
 import { deleteBundleAction, setBundlePublishedAction } from "@/app/(panel)/panel/(secured)/bundles/actions";
@@ -21,7 +22,6 @@ function visibilityNote(bundle, publishedBySlug, productBySlug) {
 
 export default function BundlesWorkspace({ bundles, products, storageKind }) {
   const [isSaving, startSaving] = useTransition();
-  const [error, setError] = useState("");
 
   const { productBySlug, publishedBySlug } = useMemo(
     () => ({
@@ -31,16 +31,16 @@ export default function BundlesWorkspace({ bundles, products, storageKind }) {
     [products],
   );
 
-  function run(action, ...args) {
-    setError("");
+  function run(successText, action, ...args) {
     startSaving(async () => {
       const result = await action(...args);
-      if (!result.ok) setError(result.message);
+      if (result.ok) toast.success(successText, { id: "bundle-action" });
+      else toast.error(result.message, { id: "bundle-action" });
     });
   }
 
   function remove(bundle) {
-    if (window.confirm(`ست «${bundle.name}» برای همیشه حذف شود؟ محصول‌های داخلش دست نمی‌خورند.`)) run(deleteBundleAction, bundle.slug);
+    if (window.confirm(`ست «${bundle.name}» برای همیشه حذف شود؟ محصول‌های داخلش دست نمی‌خورند.`)) run("ست حذف شد.", deleteBundleAction, bundle.slug);
   }
 
   return (
@@ -60,11 +60,6 @@ export default function BundlesWorkspace({ bundles, products, storageKind }) {
         <p className="pn-banner" role="status">
           <Database size={16} aria-hidden="true" />
           Redis وصل نیست؛ تغییر ست‌ها فعلاً در حافظه‌ی موقت می‌ماند و با ری‌استارت به حالت اولیه برمی‌گردد.
-        </p>
-      )}
-      {error && (
-        <p className="pn-banner" role="alert">
-          {error}
         </p>
       )}
 
@@ -106,7 +101,7 @@ export default function BundlesWorkspace({ bundles, products, storageKind }) {
                     </p>
                   )}
                   <div className="pn-bundle-actions">
-                    <Toggle checked={bundle.isPublished} disabled={isSaving} label={`نمایش «${bundle.name}» در سایت`} onChange={(value) => run(setBundlePublishedAction, bundle.slug, value)} />
+                    <Toggle checked={bundle.isPublished} disabled={isSaving} label={`نمایش «${bundle.name}» در سایت`} onChange={(value) => run(value ? "ست در سایت نمایش داده می‌شود." : "ست از سایت پنهان شد.", setBundlePublishedAction, bundle.slug, value)} />
                     <button type="button" className="pn-button" data-variant="ghost" disabled={isSaving} onClick={() => remove(bundle)}>
                       <Trash2 size={16} aria-hidden="true" />
                       حذف

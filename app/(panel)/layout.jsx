@@ -1,4 +1,5 @@
 import "./panel.css";
+import PanelToaster from "@/components/panel/PanelToaster";
 
 export const metadata = {
   title: { default: "پنل کارکنان آرن", template: "%s | پنل آرن" },
@@ -6,5 +7,10 @@ export const metadata = {
 };
 
 export default function PanelRootLayout({ children }) {
-  return <div className="pn-root">{children}</div>;
+  return (
+    <div className="pn-root">
+      {children}
+      <PanelToaster />
+    </div>
+  );
 }

@@ -9,6 +9,7 @@ import { useBundlesOf } from "./BundleIndex";
 import { COLORS, categoryLabel, percentOff } from "@/lib/products";
 import { fa, money } from "@/lib/format";
 import LogoShape from "./LogoShape";
+import { coverFor } from "@/lib/product-images";
 
 const TAGS = { new: "جدید", best: "پرفروش", sale: "حراج" };
 
@@ -16,13 +17,16 @@ export default function ProductCard({ product, priority = false }) {
   const { add, toggleWish, wish, notify } = useCart();
   const [ci, setCi] = useState(0);
   const [quick, setQuick] = useState(false);
+  const [warm, setWarm] = useState([]);
   const key = product.colors[ci];
   const color = { key, ...COLORS[key] };
   const liked = wish.includes(product.id);
   const off = percentOff(product);
-  const photo = product.images?.[0];
+  const photo = coverFor(product, key);
   const bundles = useBundlesOf(product.slug);
   const bestPercent = bundles ? Math.max(...bundles.map((b) => b.percent)) : 0;
+
+  const warmColor = (colorKey) => setWarm((current) => (current.includes(colorKey) ? current : [...current, colorKey]));
 
   const pick = (size) => {
     add(product, { size, color, qty: 1 });
@@ -34,7 +38,7 @@ export default function ProductCard({ product, priority = false }) {
       <div className={`tile${photo ? " has-photo" : ""}`}>
         <Link href={`/product/${product.slug}`} className="tile-link" aria-label={product.name} tabIndex={-1}>
           {photo ? (
-            <Image src={photo} alt={product.name} fill sizes="(max-width: 699px) 50vw, (max-width: 1199px) 33vw, 25vw" priority={priority} className="photo" />
+            <Image key={photo} src={photo} alt={`${product.name}، ${color.name}`} fill sizes="(max-width: 699px) 50vw, (max-width: 1199px) 33vw, 25vw" priority={priority} className="photo" />
           ) : (
             <>
               <span className="tile-word" aria-hidden="true"><LogoShape /></span>
@@ -42,6 +46,12 @@ export default function ProductCard({ product, priority = false }) {
             </>
           )}
         </Link>
+        <div className="warm" aria-hidden="true">
+          {warm.map((colorKey) => {
+            const src = coverFor(product, colorKey);
+            return src ? <Image key={colorKey} src={src} alt="" fill sizes="(max-width: 699px) 50vw, (max-width: 1199px) 33vw, 25vw" loading="eager" fetchPriority="low" /> : null;
+          })}
+        </div>
         <div className="badges">
           {product.tag && <span className={`badge ${product.tag}`}>{TAGS[product.tag]}</span>}
           {off > 0 && <span className="badge off">{fa(off)}٪−</span>}
@@ -77,7 +87,7 @@ export default function ProductCard({ product, priority = false }) {
         )}
         <div className="dots" role="group" aria-label="رنگ‌ها">
           {product.colors.map((k, i) => (
-            <button key={k} type="button" className={i === ci ? "on" : ""} style={{ "--c": COLORS[k].hex }} onClick={() => setCi(i)} aria-label={COLORS[k].name} aria-pressed={i === ci} />
+            <button key={k} type="button" className={i === ci ? "on" : ""} style={{ "--c": COLORS[k].hex }} onClick={() => setCi(i)} onPointerEnter={() => warmColor(k)} onFocus={() => warmColor(k)} onTouchStart={() => warmColor(k)} aria-label={COLORS[k].name} aria-pressed={i === ci} />
           ))}
         </div>
       </div>

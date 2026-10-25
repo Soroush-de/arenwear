@@ -10,8 +10,8 @@ import { validPhoto } from "@/lib/product-images";
 import { fa, money, toman } from "@/lib/format";
 
 /** تصویر کوچک یک قلم ست: عکس اگر باشد، وگرنه گرافیک SVG. */
-function ItemArt({ item, colorHex }) {
-  const photo = validPhoto(item.image);
+function ItemArt({ item, colorKey, colorHex }) {
+  const photo = validPhoto(item.covers?.[colorKey] ?? item.image);
   return (
     <span className={`bundle-art${photo ? " has-photo" : ""}`}>
       {photo ? <Image src={photo} alt="" fill sizes="96px" className="photo" /> : <GarmentArt type={item.category} color={colorHex} label={item.name} />}
@@ -64,7 +64,7 @@ export default function BundleCard({ bundle }) {
           return (
             <li key={item.slug} className={`bundle-item${lacksSize ? " bad" : ""}`}>
               <Link href={`/product/${item.slug}`} className="bundle-link" aria-label={item.name}>
-                <ItemArt item={item} colorHex={COLORS[colorKey].hex} />
+                <ItemArt item={item} colorKey={colorKey} colorHex={COLORS[colorKey].hex} />
               </Link>
               <div className="bundle-body">
                 <p className="card-cat">{categoryLabel(item.category)}</p>

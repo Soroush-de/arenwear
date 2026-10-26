@@ -635,8 +635,19 @@ html.theme-fade *::after {
     transform 0.25s var(--pn-ease);
 }
 .pn-row:hover .pn-row-arrow {
+  /* فقط ظاهر می‌شود؛ جابه‌جایی افقی نداریم چون فلشِ آخرین ستون در RTL از لبه‌ی جدول بیرون می‌زد
+     و با هاور اسکرول افقی می‌آورد */
   opacity: 1;
-  transform: translateX(-4px);
+}
+/* روی صفحه‌ی عریض، جدول هیچ‌وقت اسکرول افقی نمی‌خواهد؛ چند پیکسل سرریز (فلش ردیف، عرض ستون‌ها) فقط بریده می‌شود.
+   زیر ۱۱۰۰px اسکرول افقی عادی برای ستون‌های پهن می‌ماند. */
+@media (min-width: 1101px) {
+  .pn-table-scroll {
+    overflow-x: clip;
+  }
+}
+.pn-table-scroll {
+  overscroll-behavior-x: contain;
 }
 .pn-code {
   border: 0;

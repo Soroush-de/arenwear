@@ -16,7 +16,7 @@ export default function FilterSelect({ label, value, options, onChange, classNam
         <Select.Value />
         <Select.Indicator />
       </Select.Trigger>
-      <Select.Popover>
+      <Select.Popover dir="rtl">
         <ListBox>
           {options.map((option) => (
             <ListBox.Item key={option.id} id={option.id} textValue={option.label}>

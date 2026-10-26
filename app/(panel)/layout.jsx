@@ -1,5 +1,6 @@
 import "./panel.css";
 import PanelToaster from "@/components/panel/PanelToaster";
+import PanelLocale from "@/components/panel/PanelLocale";
 
 export const metadata = {
   title: { default: "پنل کارکنان آرن", template: "%s | پنل آرن" },
@@ -8,8 +9,8 @@ export const metadata = {
 
 export default function PanelRootLayout({ children }) {
   return (
-    <div className="pn-root">
-      {children}
+    <div className="pn-root" dir="rtl">
+      <PanelLocale>{children}</PanelLocale>
       <PanelToaster />
     </div>
   );

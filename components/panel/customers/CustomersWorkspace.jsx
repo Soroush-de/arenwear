@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronLeft, Database, Repeat, Search, SearchX, Users, Wallet, Crown, X } from "lucide-react";
 import MedalBadge from "@/components/panel/analytics/MedalBadge";
 import { compact } from "@/components/panel/analytics/chart-kit";
@@ -81,6 +82,12 @@ function MedalLadder({ medalCounts, noMedalCount, selected, onSelect }) {
 }
 
 function CustomersTable({ customers }) {
+  const router = useRouter();
+  // کل ردیف قابل‌کلیک است (نه فقط اسم). کلیک روی لینک/دکمه یا وسط انتخاب متن دخالت داده نمی‌شود.
+  const openProfile = (event, customer) => {
+    if (event.target.closest("a, button") || window.getSelection()?.toString()) return;
+    router.push(profileHref(customer));
+  };
   return (
     <div className="pn-table-scroll">
       <table className="pn-table">
@@ -94,7 +101,7 @@ function CustomersTable({ customers }) {
         </thead>
         <tbody>
           {customers.map((customer, index) => (
-            <tr key={customer.id} className="pn-row" style={{ "--index": index }}>
+            <tr key={customer.id} className="pn-row" style={{ "--index": index }} onClick={(event) => openProfile(event, customer)}>
               <td>{customer.orderCount ? fa(customer.rank) : "—"}</td>
               <td>
                 <Link href={profileHref(customer)} className="pn-customer">

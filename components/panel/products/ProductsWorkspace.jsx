@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, Database, Eye, EyeOff, ListChecks, PackageX, Plus, Search, SearchX, Shirt, X } from "lucide-react";
+import { ChevronLeft, Database, Eye, EyeOff, FileSpreadsheet, ListChecks, PackageX, Plus, Search, SearchX, Shirt, X } from "lucide-react";
 import FilterSelect from "@/components/panel/orders/FilterSelect";
 import OrdersPagination from "@/components/panel/orders/OrdersPagination";
 import { ProductThumb, StockPill, Toggle } from "./ProductBits";
@@ -124,6 +124,10 @@ export default function ProductsWorkspace({ products, storageKind }) {
           <Link href="/panel/products/bulk" className="pn-button" data-variant="ghost">
             <ListChecks size={18} aria-hidden="true" />
             ویرایش گروهی
+          </Link>
+          <Link href="/panel/products/import" className="pn-button" data-variant="ghost">
+            <FileSpreadsheet size={18} aria-hidden="true" />
+            ایجاد گروهی با اکسل
           </Link>
           <Link href="/panel/products/new" className="pn-button">
             <Plus size={18} aria-hidden="true" />

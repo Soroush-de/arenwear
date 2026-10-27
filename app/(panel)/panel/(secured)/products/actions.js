@@ -86,3 +86,78 @@ export async function bulkUpdateProductsAction(slugs, input) {
   }
   return { ok: true, changed: changed.length, same, skipped };
 }
+
+/** ایجاد گروهی از اکسل/CSV: text محتوای delimited، products اختیاری از پیش‌نمایش کلاینت. */
+export async function bulkImportProductsAction(text) {
+  await requireStaffSession();
+
+  const { parseDelimitedText, groupImportRows, IMPORT_LIMITS } = await import("@/lib/panel/excel-import");
+  const parsed = parseDelimitedText(text);
+  if (parsed.error) return { ok: false, message: parsed.error };
+
+  const drafts = groupImportRows(parsed.rows);
+  if (drafts.length === 0) return { ok: false, message: "بعد از پارس هیچ محصولی ساخته نشد. نام، کد و قیمت را چک کن." };
+  if (drafts.length > IMPORT_LIMITS.maxProducts) {
+    return { ok: false, message: `حداکثر ${IMPORT_LIMITS.maxProducts} محصول در هر بار.` };
+  }
+
+  const repository = await getProductRepository();
+  const existing = await repository.list();
+  const usedSlugs = new Set(existing.map((p) => p.slug));
+  let nextId = Math.max(0, ...existing.map((p) => p.id)) + 1;
+
+  const created = [];
+  const skipped = [];
+
+  for (const draft of drafts) {
+    let slug = draft.slug;
+    let n = 2;
+    while (usedSlugs.has(slug)) {
+      slug = `${draft.slug}-${n}`.slice(0, 60);
+      n += 1;
+    }
+
+    const input = {
+      slug,
+      name: draft.name,
+      gender: draft.gender,
+      category: draft.category,
+      activity: draft.activity,
+      colors: draft.colors,
+      price: draft.price,
+      old: draft.old,
+      tag: draft.tag,
+      sizes: draft.sizes,
+      soldOut: draft.soldOut,
+      desc: draft.desc,
+      features: draft.features,
+      stats: draft.stats,
+      isPublished: false,
+      images: [],
+      colorImages: {},
+    };
+
+    const validated = validateProductInput(input);
+    if (!validated.ok) {
+      skipped.push({ name: draft.name, reason: Object.values(validated.errors)[0] || "اعتبارسنجی رد شد" });
+      continue;
+    }
+
+    const product = toProductRecord(validated.data, null, nextId);
+    nextId += 1;
+    usedSlugs.add(product.slug);
+    created.push(product);
+  }
+
+  if (created.length > 0) {
+    await repository.saveMany(created);
+    refreshSite();
+  }
+
+  return {
+    ok: true,
+    created: created.map((p) => ({ slug: p.slug, name: p.name, price: p.price })),
+    skipped,
+    rowCount: parsed.rows.length,
+  };
+}

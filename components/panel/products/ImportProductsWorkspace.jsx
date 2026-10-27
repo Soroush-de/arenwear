@@ -94,7 +94,7 @@ export default function ImportProductsWorkspace() {
           )}
         </div>
 
-        <label className="pn-field" style={{ marginTop: 16, display: "block" }}>
+        {/* <label className="pn-field" style={{ marginTop: 16, display: "block" }}>
           <span className="pn-field-label">یا محتوا را اینجا بچسبان (کپی از اکسل)</span>
           <textarea
             className="pn-textarea"
@@ -115,7 +115,7 @@ export default function ImportProductsWorkspace() {
           <li>ردیف‌های هم‌نام در یک محصول جمع می‌شوند (رنگ/سایز از روی کد حدس زده می‌شود).</li>
           <li>کدهایی مثل <code dir="ltr">Ufree…</code> → سایز یک‌سایز؛ <code dir="ltr">F/M</code> → جنسیت.</li>
           <li>تا وقتی روی «اعمال روی سایت» نزنی چیزی ذخیره نمی‌شود.</li>
-        </ul>
+        </ul> */}
       </section>
 
       {preview?.error && (

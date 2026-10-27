@@ -44,7 +44,7 @@ function SingleDateField({
         </DateField.Suffix>
       </DateField.Group>
 
-      <DatePicker.Popover className="w-auto max-w-[90vw] sm:w-80" dir="rtl">
+      <DatePicker.Popover className="pn-cal-popover w-[min(92vw,20rem)]" dir="rtl">
         <Calendar aria-label={calendarLabel} className="w-full overflow-hidden">
           {/* در RTL گذشته سمت راست است: «ماه قبل» راست و فلشش به راست، «ماه بعد» چپ و فلشش به چپ؛ عنوان وسط */}
           <Calendar.Header>

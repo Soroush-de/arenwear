@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { BULK_LIMITS, applyBulkOperation, parseBulkOperation } from "@/lib/panel/bulk-products";
 import { getProductRepository } from "@/lib/product-store";
 import { getImageRepository } from "@/lib/image-store";
 import { imageIdFromUrl } from "@/lib/product-images";
@@ -52,4 +53,36 @@ export async function setProductPublishedAction(slug, isPublished) {
   await repository.save({ ...product, isPublished: Boolean(isPublished) });
   refreshSite();
   return { ok: true };
+}
+
+/** ویرایش گروهی: slugs لیست محصول‌ها و operation عملیات (publish | hide | discount | clear-discount | adjust). */
+export async function bulkUpdateProductsAction(slugs, input) {
+  await requireStaffSession();
+
+  const parsed = parseBulkOperation(input);
+  if (parsed.error) return { ok: false, message: parsed.error };
+
+  const unique = [...new Set(Array.isArray(slugs) ? slugs.filter((slug) => typeof slug === "string") : [])];
+  if (unique.length === 0) return { ok: false, message: "هیچ محصولی انتخاب نشده." };
+  if (unique.length > BULK_LIMITS.maxProducts) return { ok: false, message: `در هر بار حداکثر ${BULK_LIMITS.maxProducts} محصول.` };
+
+  const repository = await getProductRepository();
+  const found = await Promise.all(unique.map((slug) => repository.findBySlug(slug)));
+
+  const changed = [];
+  const skipped = [];
+  let same = 0;
+  found.forEach((product, index) => {
+    if (!product) return skipped.push({ slug: unique[index], name: unique[index], reason: "محصول پیدا نشد" });
+    const result = applyBulkOperation(product, parsed.operation);
+    if (result.status === "changed") changed.push(result.next);
+    else if (result.status === "same") same += 1;
+    else skipped.push({ slug: product.slug, name: product.name, reason: result.reason });
+  });
+
+  if (changed.length > 0) {
+    await repository.saveMany(changed);
+    refreshSite();
+  }
+  return { ok: true, changed: changed.length, same, skipped };
 }

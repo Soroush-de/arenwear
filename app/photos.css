@@ -25,3 +25,24 @@
     }
   }
 }
+
+/* ممیزی «Web Interface Guidelines» برای سایت: scheme بومی (اسکرول‌بار و ورودی‌ها)، عنوان متعادل، ارقام هم‌عرض */
+@layer site {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  .price,
+  .old,
+  .line-price,
+  .sum b {
+    font-variant-numeric: tabular-nums;
+  }
+}

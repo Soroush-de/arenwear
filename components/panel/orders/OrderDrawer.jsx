@@ -9,6 +9,7 @@ import CopyButton from "./CopyButton";
 import OrderStatusEditor from "./OrderStatusEditor";
 import ShippingBadge from "./ShippingBadge";
 import StatusPill from "./StatusPill";
+import PrintInvoiceLink from "./PrintInvoiceLink";
 import { fa, money, toman } from "@/lib/format";
 
 const MOBILE_QUERY = "(max-width: 640px)";
@@ -194,7 +195,10 @@ export default function OrderDrawer({ order, onClose }) {
                       {shownOrder.dateLabel}، {shownOrder.timeLabel}
                     </p>
                   </div>
-                  <StatusPill statusId={shownOrder.status} />
+                  <div className="pn-drawer-head-actions">
+                    <PrintInvoiceLink code={shownOrder.code} />
+                    <StatusPill statusId={shownOrder.status} />
+                  </div>
                 </Drawer.Header>
 
                 <Drawer.CloseTrigger aria-label="بستن جزئیات سفارش" />
